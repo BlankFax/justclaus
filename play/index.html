@@ -202,9 +202,9 @@
       /* the one action button, bottom-right of the frame */
       #btnCluster {
         position: absolute;
-        right: calc(10px + env(safe-area-inset-right)); bottom: calc(10px + env(safe-area-inset-bottom));
+        right: calc(10px + env(safe-area-inset-right)); bottom: calc(22px + env(safe-area-inset-bottom));
         display: flex;
-        gap: 8px;
+        gap: 14px;
         z-index: 5;
       }
       /* Combat buttons are round arcade buttons: saturated color each,
@@ -239,14 +239,15 @@
       @media (max-width: 560px) {
         #readout { min-width: 0; line-height: 1.6; font-size: 11px; padding: 3px 6px; top: calc(6px + env(safe-area-inset-top)); left: calc(6px + env(safe-area-inset-left)); max-width: calc(100% - 140px); }
         #ammoHud { font-size: 11px; padding: 3px 6px; right: calc(6px + env(safe-area-inset-right)); bottom: 54px; }
-        #btnCluster { right: calc(6px + env(safe-area-inset-right)); bottom: calc(8px + env(safe-area-inset-bottom)); gap: 6px; }
+        #btnCluster { right: calc(6px + env(safe-area-inset-right)); bottom: calc(20px + env(safe-area-inset-bottom)); gap: 12px; }
         #btnCluster button { width: 50px; height: 50px; }
         #btnCluster #meleeBtn { width: 62px; height: 62px; }
       }
 
       /* ===== Just Claus - 12 Nights additions ===== */
       #btnCluster { flex-direction: column; align-items: flex-end; }
-      #btnCluster .btnRow { display: flex; gap: 8px; }
+      #btnCluster .btnRow { display: flex; gap: 14px; }
+      @media (max-width: 560px) { #btnCluster .btnRow { gap: 12px; } }
       #btnCluster button small, #healBtns button small, #shieldBtns button small {
         position: absolute; right: -5px; bottom: -5px; z-index: 2;
         min-width: 21px; height: 21px; box-sizing: border-box;
@@ -2387,7 +2388,7 @@
       // body contact for a normal elf. PUNCH_RANGE itself now only
       // still serves the crate-break check below; the Super Punch
       // keeps its own unchanged 78 + foe.r range.
-      var PUNCH_FIST_REACH = 13;
+      var PUNCH_FIST_REACH = 24;
       function melee(isSuper) {
         if (!G || (G.state !== "play" && G.state !== "intro")) return false;
         if (isSuper) {
