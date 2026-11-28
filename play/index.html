@@ -459,12 +459,12 @@
       .jcpanel .card .ds { font-size: 9px; opacity: .85; margin-top: 2px; line-height: 1.3; }
       .jcpanel .card .req { font-size: 9px; color: #ffd23f; margin-top: 2px; line-height: 1.3; }
       /* difficulty select cards: same panel/card chrome as the
-         fighter grid, a touch wider for the one-line description,
-         gold ring on the current default (COLD), and the small
-         EASY / NORMAL / EXPERT label under the big name */
-      #diffGrid .card { width: 118px; padding: 12px 8px 10px; }
+         fighter grid, gold ring on the current default (COLD),
+         and the small EASY / NORMAL / EXPERT label under the big
+         name — name + label only, centered in the card */
+      #diffGrid .card { width: 118px; padding: 16px 8px 14px; display: flex; flex-direction: column; align-items: center; justify-content: center; }
       #diffGrid .card.sel { border-color: #ffd23f; background: rgba(255,210,63,.13); }
-      #diffGrid .card .tag { font-size: 9px; font-weight: bold; letter-spacing: 2px; color: #ffd76e; margin-top: 2px; line-height: 1.3; }
+      #diffGrid .card .tag { font-size: 9px; font-weight: bold; letter-spacing: 2px; color: #ffd76e; margin-top: 6px; line-height: 1.3; }
       #diffRow .nm .dtag { font-size: 9px; font-weight: bold; letter-spacing: 2px; color: #ffd76e; margin-left: 6px; }
       /* FONT MATCH: the character select and difficulty select
          screens speak in the game's own face — Press Start 2P, the
@@ -489,7 +489,6 @@
       #charselect .bigbtn { font-family: "Press Start 2P", monospace; font-size: 11px; }
       #diffGrid .card .nm { font-size: 10px; line-height: 1.5; }
       #diffGrid .card .tag { font-size: 7px; letter-spacing: 1px; }
-      #diffGrid .card .ds { font-size: 7px; line-height: 1.7; }
       .bigbtn { margin-top: 14px; background: #8c1919; border: 3px solid #fff; border-radius: 24px; color: #fff;
         font-family: Verdana, Geneva, sans-serif; font-size: 14px; font-weight: bold; padding: 10px 26px; cursor: pointer; }
       .shoprow { display: flex; align-items: center; gap: 8px; background: #1b2140; border: 2px solid #3c4678;
@@ -704,6 +703,19 @@
         color: #ffe9b8; text-align: center; pointer-events: none; max-width: min(94vw, 480px); }
       #questHud .qcount { font-size: 10px; color: #ffd76e; white-space: nowrap; line-height: 1.6; }
       #questHud .qobj { font-size: 9px; margin-top: 4px; line-height: 1.6; }
+      /* slim quest line: what the full banner collapses to ~5s
+         after an objective appears or changes. One quiet line,
+         docked just under the top readout panel (its top is set
+         from the panel's real height by questLineDock12, with
+         this calc as the pre-JS fallback), same Press Start 2P
+         as the banner, counter first so it never gets cut. */
+      #questLine { position: absolute; top: calc(88px + env(safe-area-inset-top)); left: 50%; transform: translateX(-50%); z-index: 39;
+        background: rgba(16,8,26,.45); border-radius: 8px; padding: 4px 10px;
+        font-family: inherit; font-size: 8px; letter-spacing: .04em; line-height: 1.5;
+        color: rgba(255,233,184,.88); text-shadow: 1px 1px 0 rgba(0,0,0,.85); text-align: center;
+        white-space: nowrap; max-width: 96vw; overflow: hidden; text-overflow: ellipsis; pointer-events: none; }
+      #questLine .qcount { color: #ffd76e; }
+      @media (max-width: 560px) { #questLine { font-size: 7px; } }
       /* dialogue box: name + text, tap to advance — pixel font to
          match the quest banner / HUD (was Verdana). Press Start 2P
          runs wide, so sizes drop vs the old Verdana values and
@@ -895,6 +907,7 @@
       <div id="healBtns"><button id="btnMega" type="button" style="display:none">MEGA<small id="megaCt">0</small></button><button id="btnShield" type="button" style="display:none">BITE<small id="shieldCt">0</small></button></div>
       <div id="shieldBtns"><button id="btnCookie" type="button">COOKIE<small id="cookieCt">1</small></button></div>
       <div id="questHud" style="display:none"></div>
+      <div id="questLine" style="display:none"></div>
       <div id="dialogue" style="display:none"><div id="dlgName"></div><div id="dlgText"></div><div id="dlgHint">TAP &#9656;</div></div>
       <button id="btnMusic" type="button" aria-label="Mute music" aria-pressed="false"><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path fill="#ffe9b8" d="M3 9v6h4l5 4V5L7 9H3z"/><path d="M15.5 9.2c1.1 1 1.1 4.6 0 5.6M18 6.8c2 2 2 8.4 0 10.4" stroke="#ffe9b8" stroke-width="1.7" fill="none" stroke-linecap="round"/></svg></button>
       <button id="btnSfx" type="button" aria-label="Mute sound effects" aria-pressed="false"><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path fill="#ffe9b8" d="M12 1.8l1.9 6.1 5.9-3-3 5.9 6.1 1.2-6.1 1.2 3 5.9-5.9-3L12 22.2l-1.9-6.1-5.9 3 3-5.9L1 12l6.1-1.2-3-5.9 5.9 3z"/></svg></button>
@@ -966,7 +979,7 @@
       // placeholders, so every sheet, building, tile and prop the
       // game loads decodes locally from this map instead. The file
       // copies under assets/ remain as the fallback path.
-      window.__ACTOR_DATA = {"assets/props/icon-bite.png":"/play/assets/props/icon-bite.png","assets/cane-cluster.png":"/play/assets/cane-cluster.png","assets/cane-walk.png":"/play/assets/cane-walk.png","assets/cane.png":"/play/assets/cane.png","assets/gummy-amber.png":"/play/assets/gummy-amber.png","assets/gummy-blue.png":"/play/assets/gummy-blue.png","assets/gummy-cherry.png":"/play/assets/gummy-cherry.png","assets/gummy-clear.png":"/play/assets/gummy-clear.png","assets/gummy-grape.png":"/play/assets/gummy-grape.png","assets/gummy-lemon.png":"/play/assets/gummy-lemon.png","assets/gummy-lime.png":"/play/assets/gummy-lime.png","assets/gummy-pink.png":"/play/assets/gummy-pink.png","assets/gummy-teal.png":"/play/assets/gummy-teal.png","assets/gummy.png":"/play/assets/gummy.png","assets/npc-bakerf-walk.png":"/play/assets/npc-bakerf-walk.png","assets/npc-bakerf.png":"/play/assets/npc-bakerf.png","assets/npc-bakerm-walk.png":"/play/assets/npc-bakerm-walk.png","assets/npc-bakerm.png":"/play/assets/npc-bakerm.png","assets/npc-elderf-walk.png":"/play/assets/npc-elderf-walk.png","assets/npc-elderf.png":"/play/assets/npc-elderf.png","assets/npc-elderm-walk.png":"/play/assets/npc-elderm-walk.png","assets/npc-elderm.png":"/play/assets/npc-elderm.png","assets/npc-farmerf-walk.png":"/play/assets/npc-farmerf-walk.png","assets/npc-farmerf.png":"/play/assets/npc-farmerf.png","assets/npc-farmerm-walk.png":"/play/assets/npc-farmerm-walk.png","assets/npc-farmerm.png":"/play/assets/npc-farmerm.png","assets/npc-kidf-walk.png":"/play/assets/npc-kidf-walk.png","assets/npc-kidf.png":"/play/assets/npc-kidf.png","assets/npc-kidm-walk.png":"/play/assets/npc-kidm-walk.png","assets/npc-kidm.png":"/play/assets/npc-kidm.png","assets/npc-militiaf-walk.png":"/play/assets/npc-militiaf-walk.png","assets/npc-militiaf.png":"/play/assets/npc-militiaf.png","assets/npc-militiam-walk.png":"/play/assets/npc-militiam-walk.png","assets/npc-militiam.png":"/play/assets/npc-militiam.png","assets/npc-mmf-walk.png":"/play/assets/npc-mmf-walk.png","assets/npc-mmf.png":"/play/assets/npc-mmf.png","assets/npc-mmm-walk.png":"/play/assets/npc-mmm-walk.png","assets/npc-mmm.png":"/play/assets/npc-mmm.png","assets/npc-pmf-walk.png":"/play/assets/npc-pmf-walk.png","assets/npc-pmf.png":"/play/assets/npc-pmf.png","assets/npc-pmm-walk.png":"/play/assets/npc-pmm-walk.png","assets/npc-pmm.png":"/play/assets/npc-pmm.png","assets/pen-amber.png":"/play/assets/pen-amber.png","assets/pen-blue.png":"/play/assets/pen-blue.png","assets/pen-cherry.png":"/play/assets/pen-cherry.png","assets/pen-clear.png":"/play/assets/pen-clear.png","assets/pen-grape.png":"/play/assets/pen-grape.png","assets/pen-lemon.png":"/play/assets/pen-lemon.png","assets/pen-lime.png":"/play/assets/pen-lime.png","assets/pen-pink.png":"/play/assets/pen-pink.png","assets/pen-teal.png":"/play/assets/pen-teal.png","assets/snap.png":"/play/assets/snap.png","assets/bakery-pro-v2.png":"/play/assets/bakery-pro-v2.png","assets/barrel.png":"/play/assets/barrel.png","assets/bench.png":"/play/assets/bench.png","assets/candy-shop-pro-v2.png":"/play/assets/candy-shop-pro-v2.png","assets/cookie-stone-1.png":"/play/assets/cookie-stone-1.png","assets/cookie-stone-2.png":"/play/assets/cookie-stone-2.png","assets/cookie-stone-3.png":"/play/assets/cookie-stone-3.png","assets/cookie-stone-4.png":"/play/assets/cookie-stone-4.png","assets/crate.png":"/play/assets/crate.png","assets/fence-segment.png":"/play/assets/fence-segment.png","assets/fence-vertical.png":"/play/assets/fence-vertical.png","assets/flower-bed.png":"/play/assets/flower-bed.png","assets/general-store-pro.png":"/play/assets/general-store-pro.png","assets/gumdrop-bush.png":"/play/assets/gumdrop-bush.png","assets/hedge-segment.png":"/play/assets/hedge-segment.png","assets/house-a-pro.png":"/play/assets/house-a-pro.png","assets/house-b-pro.png":"/play/assets/house-b-pro.png","assets/house-c-pro.png":"/play/assets/house-c-pro.png","assets/house-d-pro.png":"/play/assets/house-d-pro.png","assets/house-e-pro.png":"/play/assets/house-e-pro.png","assets/icons.png":"/play/assets/icons.png","assets/inn-pro.png":"/play/assets/inn-pro.png","assets/lamp-post.png":"/play/assets/lamp-post.png","assets/market-stall.png":"/play/assets/market-stall.png","assets/orchard-tree.png":"/play/assets/orchard-tree.png","assets/props/crate.png":"/play/assets/props/crate.png","assets/props/bell.png":"/play/assets/props/bell.png","assets/props/cookie.png":"/play/assets/props/cookie.png","assets/props/icon-cookie-plus.png":"/play/assets/props/icon-cookie-plus.png","assets/props/icon-fist.png":"/play/assets/props/icon-fist.png","assets/props/icon-heart.png":"/play/assets/props/icon-heart.png","assets/props/icon-magnet.png":"/play/assets/props/icon-magnet.png","assets/props/icon-pouch.png":"/play/assets/props/icon-pouch.png","assets/props/icon-sack.png":"/play/assets/props/icon-sack.png","assets/props/icon-speed.png":"/play/assets/props/icon-speed.png","assets/props/icon-stopwatch.png":"/play/assets/props/icon-stopwatch.png","assets/props/icon-teddy.png":"/play/assets/props/icon-teddy.png","assets/props/mega-cookie.png":"/play/assets/props/mega-cookie.png","assets/props/melt-puddle.png":"/play/assets/props/melt-puddle.png","assets/props/ornament.png":"/play/assets/props/ornament.png","assets/props/santa-hat.png":"/play/assets/props/santa-hat.png","assets/props/snowball.png":"/play/assets/props/snowball.png","assets/props/sprinkle-classic.png":"/play/assets/props/sprinkle-classic.png","assets/props/sprinkle-crystal.png":"/play/assets/props/sprinkle-crystal.png","assets/props/sprinkle-poprocks.png":"/play/assets/props/sprinkle-poprocks.png","assets/props/sprinkle-sour.png":"/play/assets/props/sprinkle-sour.png","assets/sheets/bath-idle.png":"/play/assets/sheets/bath-idle.png","assets/sheets/bath-walk.png":"/play/assets/sheets/bath-walk.png","assets/sheets/batw-idle.png":"/play/assets/sheets/batw-idle.png","assets/sheets/batw-walk.png":"/play/assets/sheets/batw-walk.png","assets/sheets/bear-idle.png":"/play/assets/sheets/bear-idle.png","assets/sheets/bear-punch.png":"/play/assets/sheets/bear-punch.png","assets/sheets/bear-throw.png":"/play/assets/sheets/bear-throw.png","assets/sheets/bear-walk.png":"/play/assets/sheets/bear-walk.png","assets/sheets/crawler-idle.png":"/play/assets/sheets/crawler-idle.png","assets/sheets/crawler-walk.png":"/play/assets/sheets/crawler-walk.png","assets/sheets/feral-idle.png":"/play/assets/sheets/feral-idle.png","assets/sheets/feral-walk.png":"/play/assets/sheets/feral-walk.png","assets/sheets/gbF-idle.png":"/play/assets/sheets/gbF-idle.png","assets/sheets/gbF-punch.png":"/play/assets/sheets/gbF-punch.png","assets/sheets/gbF-throw.png":"/play/assets/sheets/gbF-throw.png","assets/sheets/gbF-walk.png":"/play/assets/sheets/gbF-walk.png","assets/sheets/gbM-idle.png":"/play/assets/sheets/gbM-idle.png","assets/sheets/gbM-punch.png":"/play/assets/sheets/gbM-punch.png","assets/sheets/gbM-throw.png":"/play/assets/sheets/gbM-throw.png","assets/sheets/gbM-walk.png":"/play/assets/sheets/gbM-walk.png","assets/sheets/gbkidF-idle.png":"/play/assets/sheets/gbkidF-idle.png","assets/sheets/gbkidF-punch.png":"/play/assets/sheets/gbkidF-punch.png","assets/sheets/gbkidF-throw.png":"/play/assets/sheets/gbkidF-throw.png","assets/sheets/gbkidF-walk.png":"/play/assets/sheets/gbkidF-walk.png","assets/sheets/gbkidM-idle.png":"/play/assets/sheets/gbkidM-idle.png","assets/sheets/gbkidM-punch.png":"/play/assets/sheets/gbkidM-punch.png","assets/sheets/gbkidM-throw.png":"/play/assets/sheets/gbkidM-throw.png","assets/sheets/gbkidM-walk.png":"/play/assets/sheets/gbkidM-walk.png","assets/sheets/jack-idle.png":"/play/assets/sheets/jack-idle.png","assets/sheets/jack-punch.png":"/play/assets/sheets/jack-punch.png","assets/sheets/jack-throw.png":"/play/assets/sheets/jack-throw.png","assets/sheets/kidlong-idle.png":"/play/assets/sheets/kidlong-idle.png","assets/sheets/kidlong-punch.png":"/play/assets/sheets/kidlong-punch.png","assets/sheets/kidlong-throw.png":"/play/assets/sheets/kidlong-throw.png","assets/sheets/kidlong-walk.png":"/play/assets/sheets/kidlong-walk.png","assets/sheets/kidshort-idle.png":"/play/assets/sheets/kidshort-idle.png","assets/sheets/kidshort-punch.png":"/play/assets/sheets/kidshort-punch.png","assets/sheets/kidshort-throw.png":"/play/assets/sheets/kidshort-throw.png","assets/sheets/kidshort-walk.png":"/play/assets/sheets/kidshort-walk.png","assets/sheets/mmF-idle.png":"/play/assets/sheets/mmF-idle.png","assets/sheets/mmF-punch.png":"/play/assets/sheets/mmF-punch.png","assets/sheets/mmF-throw.png":"/play/assets/sheets/mmF-throw.png","assets/sheets/mmF-walk.png":"/play/assets/sheets/mmF-walk.png","assets/sheets/mmM-idle.png":"/play/assets/sheets/mmM-idle.png","assets/sheets/mmM-punch.png":"/play/assets/sheets/mmM-punch.png","assets/sheets/mmM-throw.png":"/play/assets/sheets/mmM-throw.png","assets/sheets/mmM-walk.png":"/play/assets/sheets/mmM-walk.png","assets/sheets/nutcracker-idle.png":"/play/assets/sheets/nutcracker-idle.png","assets/sheets/nutcracker-punch.png":"/play/assets/sheets/nutcracker-punch.png","assets/sheets/nutcracker-throw.png":"/play/assets/sheets/nutcracker-throw.png","assets/sheets/nutcracker-walk.png":"/play/assets/sheets/nutcracker-walk.png","assets/sheets/pmF-idle.png":"/play/assets/sheets/pmF-idle.png","assets/sheets/pmF-punch.png":"/play/assets/sheets/pmF-punch.png","assets/sheets/pmF-throw.png":"/play/assets/sheets/pmF-throw.png","assets/sheets/pmF-walk.png":"/play/assets/sheets/pmF-walk.png","assets/sheets/pmM-idle.png":"/play/assets/sheets/pmM-idle.png","assets/sheets/pmM-punch.png":"/play/assets/sheets/pmM-punch.png","assets/sheets/pmM-throw.png":"/play/assets/sheets/pmM-throw.png","assets/sheets/pmM-walk.png":"/play/assets/sheets/pmM-walk.png","assets/sheets/reindeer-idle.png":"/play/assets/sheets/reindeer-idle.png","assets/sheets/reindeer-punch.png":"/play/assets/sheets/reindeer-punch.png","assets/sheets/reindeer-throw.png":"/play/assets/sheets/reindeer-throw.png","assets/sheets/reindeer-walk.png":"/play/assets/sheets/reindeer-walk.png","assets/sheets/santa-idle.png":"/play/assets/sheets/santa-idle.png","assets/sheets/santa-punch.png":"/play/assets/sheets/santa-punch.png","assets/sheets/santa-throw.png":"/play/assets/sheets/santa-throw.png","assets/sheets/santa-walk.png":"/play/assets/sheets/santa-walk.png","assets/sheets/snowman-idle.png":"/play/assets/sheets/snowman-idle.png","assets/sheets/snowman-punch.png":"/play/assets/sheets/snowman-punch.png","assets/sheets/snowman-throw.png":"/play/assets/sheets/snowman-throw.png","assets/sheets/snowman-walk.png":"/play/assets/sheets/snowman-walk.png","assets/sheets/teddy-idle.png":"/play/assets/sheets/teddy-idle.png","assets/sheets/teddy-punch.png":"/play/assets/sheets/teddy-punch.png","assets/sheets/teddy-throw.png":"/play/assets/sheets/teddy-throw.png","assets/sheets/teddy-walk.png":"/play/assets/sheets/teddy-walk.png","assets/sheets/zombie-idle.png":"/play/assets/sheets/zombie-idle.png","assets/sheets/zombie-walk.png":"/play/assets/sheets/zombie-walk.png","assets/signpost.png":"/play/assets/signpost.png","assets/storefront-a-pro.png":"/play/assets/storefront-a-pro.png","assets/storefront-b-pro.png":"/play/assets/storefront-b-pro.png","assets/sugarpine-variant.png":"/play/assets/sugarpine-variant.png","assets/sugarpine.png":"/play/assets/sugarpine.png","assets/tile-ground.png":"/play/assets/tile-ground.png","assets/tile-lane.png":"/play/assets/tile-lane.png","assets/tile-street.png":"/play/assets/tile-street.png","assets/tiles1.png":"/play/assets/tiles1.png","assets/tiles2.png":"/play/assets/tiles2.png","assets/tilesets-cobble-dirt/wang_0.png":"/play/assets/tilesets-cobble-dirt/wang_0.png","assets/tilesets-cobble-dirt/wang_1.png":"/play/assets/tilesets-cobble-dirt/wang_1.png","assets/tilesets-cobble-dirt/wang_10.png":"/play/assets/tilesets-cobble-dirt/wang_10.png","assets/tilesets-cobble-dirt/wang_11.png":"/play/assets/tilesets-cobble-dirt/wang_11.png","assets/tilesets-cobble-dirt/wang_12.png":"/play/assets/tilesets-cobble-dirt/wang_12.png","assets/tilesets-cobble-dirt/wang_13.png":"/play/assets/tilesets-cobble-dirt/wang_13.png","assets/tilesets-cobble-dirt/wang_14.png":"/play/assets/tilesets-cobble-dirt/wang_14.png","assets/tilesets-cobble-dirt/wang_15.png":"/play/assets/tilesets-cobble-dirt/wang_15.png","assets/tilesets-cobble-dirt/wang_2.png":"/play/assets/tilesets-cobble-dirt/wang_2.png","assets/tilesets-cobble-dirt/wang_3.png":"/play/assets/tilesets-cobble-dirt/wang_3.png","assets/tilesets-cobble-dirt/wang_4.png":"/play/assets/tilesets-cobble-dirt/wang_4.png","assets/tilesets-cobble-dirt/wang_5.png":"/play/assets/tilesets-cobble-dirt/wang_5.png","assets/tilesets-cobble-dirt/wang_6.png":"/play/assets/tilesets-cobble-dirt/wang_6.png","assets/tilesets-cobble-dirt/wang_7.png":"/play/assets/tilesets-cobble-dirt/wang_7.png","assets/tilesets-cobble-dirt/wang_8.png":"/play/assets/tilesets-cobble-dirt/wang_8.png","assets/tilesets-cobble-dirt/wang_9.png":"/play/assets/tilesets-cobble-dirt/wang_9.png","assets/tilesets-grass-dirt/wang_0.png":"/play/assets/tilesets-grass-dirt/wang_0.png","assets/tilesets-grass-dirt/wang_1.png":"/play/assets/tilesets-grass-dirt/wang_1.png","assets/tilesets-grass-dirt/wang_10.png":"/play/assets/tilesets-grass-dirt/wang_10.png","assets/tilesets-grass-dirt/wang_11.png":"/play/assets/tilesets-grass-dirt/wang_11.png","assets/tilesets-grass-dirt/wang_12.png":"/play/assets/tilesets-grass-dirt/wang_12.png","assets/tilesets-grass-dirt/wang_13.png":"/play/assets/tilesets-grass-dirt/wang_13.png","assets/tilesets-grass-dirt/wang_14.png":"/play/assets/tilesets-grass-dirt/wang_14.png","assets/tilesets-grass-dirt/wang_15.png":"/play/assets/tilesets-grass-dirt/wang_15.png","assets/tilesets-grass-dirt/wang_2.png":"/play/assets/tilesets-grass-dirt/wang_2.png","assets/tilesets-grass-dirt/wang_3.png":"/play/assets/tilesets-grass-dirt/wang_3.png","assets/tilesets-grass-dirt/wang_4.png":"/play/assets/tilesets-grass-dirt/wang_4.png","assets/tilesets-grass-dirt/wang_5.png":"/play/assets/tilesets-grass-dirt/wang_5.png","assets/tilesets-grass-dirt/wang_6.png":"/play/assets/tilesets-grass-dirt/wang_6.png","assets/tilesets-grass-dirt/wang_7.png":"/play/assets/tilesets-grass-dirt/wang_7.png","assets/tilesets-grass-dirt/wang_8.png":"/play/assets/tilesets-grass-dirt/wang_8.png","assets/tilesets-grass-dirt/wang_9.png":"/play/assets/tilesets-grass-dirt/wang_9.png","assets/tilesets-grass-street/wang_0.png":"/play/assets/tilesets-grass-street/wang_0.png","assets/tilesets-grass-street/wang_1.png":"/play/assets/tilesets-grass-street/wang_1.png","assets/tilesets-grass-street/wang_10.png":"/play/assets/tilesets-grass-street/wang_10.png","assets/tilesets-grass-street/wang_11.png":"/play/assets/tilesets-grass-street/wang_11.png","assets/tilesets-grass-street/wang_12.png":"/play/assets/tilesets-grass-street/wang_12.png","assets/tilesets-grass-street/wang_13.png":"/play/assets/tilesets-grass-street/wang_13.png","assets/tilesets-grass-street/wang_14.png":"/play/assets/tilesets-grass-street/wang_14.png","assets/tilesets-grass-street/wang_15.png":"/play/assets/tilesets-grass-street/wang_15.png","assets/tilesets-grass-street/wang_2.png":"/play/assets/tilesets-grass-street/wang_2.png","assets/tilesets-grass-street/wang_3.png":"/play/assets/tilesets-grass-street/wang_3.png","assets/tilesets-grass-street/wang_4.png":"/play/assets/tilesets-grass-street/wang_4.png","assets/tilesets-grass-street/wang_5.png":"/play/assets/tilesets-grass-street/wang_5.png","assets/tilesets-grass-street/wang_6.png":"/play/assets/tilesets-grass-street/wang_6.png","assets/tilesets-grass-street/wang_7.png":"/play/assets/tilesets-grass-street/wang_7.png","assets/tilesets-grass-street/wang_8.png":"/play/assets/tilesets-grass-street/wang_8.png","assets/tilesets-grass-street/wang_9.png":"/play/assets/tilesets-grass-street/wang_9.png","assets/town-hall-pro.png":"/play/assets/town-hall-pro.png"}
+      window.__ACTOR_DATA = {"assets/props/icon-bite.png":"/play/assets/props/icon-bite.png","assets/cane-cluster.png":"/play/assets/cane-cluster.png","assets/cane-walk.png":"/play/assets/cane-walk.png","assets/cane.png":"/play/assets/cane.png","assets/gummy-amber.png":"/play/assets/gummy-amber.png","assets/gummy-blue.png":"/play/assets/gummy-blue.png","assets/gummy-cherry.png":"/play/assets/gummy-cherry.png","assets/gummy-clear.png":"/play/assets/gummy-clear.png","assets/gummy-grape.png":"/play/assets/gummy-grape.png","assets/gummy-lemon.png":"/play/assets/gummy-lemon.png","assets/gummy-lime.png":"/play/assets/gummy-lime.png","assets/gummy-pink.png":"/play/assets/gummy-pink.png","assets/gummy-teal.png":"/play/assets/gummy-teal.png","assets/gummy.png":"/play/assets/gummy.png","assets/npc-bakerf-walk.png":"/play/assets/npc-bakerf-walk.png","assets/npc-bakerf.png":"/play/assets/npc-bakerf.png","assets/npc-bakerm-walk.png":"/play/assets/npc-bakerm-walk.png","assets/npc-bakerm.png":"/play/assets/npc-bakerm.png","assets/npc-elderf-walk.png":"/play/assets/npc-elderf-walk.png","assets/npc-elderf.png":"/play/assets/npc-elderf.png","assets/npc-elderm-walk.png":"/play/assets/npc-elderm-walk.png","assets/npc-elderm.png":"/play/assets/npc-elderm.png","assets/npc-farmerf-walk.png":"/play/assets/npc-farmerf-walk.png","assets/npc-farmerf.png":"/play/assets/npc-farmerf.png","assets/npc-farmerm-walk.png":"/play/assets/npc-farmerm-walk.png","assets/npc-farmerm.png":"/play/assets/npc-farmerm.png","assets/npc-kidf-walk.png":"/play/assets/npc-kidf-walk.png","assets/npc-kidf.png":"/play/assets/npc-kidf.png","assets/npc-kidm-walk.png":"/play/assets/npc-kidm-walk.png","assets/npc-kidm.png":"/play/assets/npc-kidm.png","assets/npc-militiaf-walk.png":"/play/assets/npc-militiaf-walk.png","assets/npc-militiaf.png":"/play/assets/npc-militiaf.png","assets/npc-militiam-walk.png":"/play/assets/npc-militiam-walk.png","assets/npc-militiam.png":"/play/assets/npc-militiam.png","assets/npc-mmf-walk.png":"/play/assets/npc-mmf-walk.png","assets/npc-mmf.png":"/play/assets/npc-mmf.png","assets/npc-mmm-walk.png":"/play/assets/npc-mmm-walk.png","assets/npc-mmm.png":"/play/assets/npc-mmm.png","assets/npc-pmf-walk.png":"/play/assets/npc-pmf-walk.png","assets/npc-pmf.png":"/play/assets/npc-pmf.png","assets/npc-pmm-walk.png":"/play/assets/npc-pmm-walk.png","assets/npc-pmm.png":"/play/assets/npc-pmm.png","assets/pen-amber.png":"/play/assets/pen-amber.png","assets/pen-blue.png":"/play/assets/pen-blue.png","assets/pen-cherry.png":"/play/assets/pen-cherry.png","assets/pen-clear.png":"/play/assets/pen-clear.png","assets/pen-grape.png":"/play/assets/pen-grape.png","assets/pen-lemon.png":"/play/assets/pen-lemon.png","assets/pen-lime.png":"/play/assets/pen-lime.png","assets/pen-pink.png":"/play/assets/pen-pink.png","assets/pen-teal.png":"/play/assets/pen-teal.png","assets/snap.png":"/play/assets/snap.png","assets/bakery-pro-v2.png":"/play/assets/bakery-pro-v2.png","assets/barrel.png":"/play/assets/barrel.png","assets/bench.png":"/play/assets/bench.png","assets/candy-shop-pro-v2.png":"/play/assets/candy-shop-pro-v2.png","assets/cookie-stone-1.png":"/play/assets/cookie-stone-1.png","assets/cookie-stone-2.png":"/play/assets/cookie-stone-2.png","assets/cookie-stone-3.png":"/play/assets/cookie-stone-3.png","assets/cookie-stone-4.png":"/play/assets/cookie-stone-4.png","assets/crate.png":"/play/assets/crate.png","assets/fence-segment.png":"/play/assets/fence-segment.png","assets/fence-vertical.png":"/play/assets/fence-vertical.png","assets/flower-bed.png":"/play/assets/flower-bed.png","assets/general-store-pro.png":"/play/assets/general-store-pro.png","assets/gumdrop-bush.png":"/play/assets/gumdrop-bush.png","assets/hedge-segment.png":"/play/assets/hedge-segment.png","assets/house-a-pro.png":"/play/assets/house-a-pro.png","assets/house-b-pro.png":"/play/assets/house-b-pro.png","assets/house-c-pro.png":"/play/assets/house-c-pro.png","assets/house-d-pro.png":"/play/assets/house-d-pro.png","assets/house-e-pro.png":"/play/assets/house-e-pro.png","assets/icons.png":"/play/assets/icons.png","assets/inn-pro.png":"/play/assets/inn-pro.png","assets/lamp-post.png":"/play/assets/lamp-post.png","assets/market-stall.png":"/play/assets/market-stall.png","assets/orchard-tree.png":"/play/assets/orchard-tree.png","assets/props/crate.png":"/play/assets/props/crate.png","assets/props/bell.png":"/play/assets/props/bell.png","assets/props/cookie.png":"/play/assets/props/cookie.png","assets/props/icon-cookie-plus.png":"/play/assets/props/icon-cookie-plus.png","assets/props/icon-fist.png":"/play/assets/props/icon-fist.png","assets/props/icon-heart.png":"/play/assets/props/icon-heart.png","assets/props/icon-magnet.png":"/play/assets/props/icon-magnet.png","assets/props/icon-pouch.png":"/play/assets/props/icon-pouch.png","assets/props/icon-sack.png":"/play/assets/props/icon-sack.png","assets/props/icon-speed.png":"/play/assets/props/icon-speed.png","assets/props/icon-stopwatch.png":"/play/assets/props/icon-stopwatch.png","assets/props/icon-teddy.png":"/play/assets/props/icon-teddy.png","assets/props/icon-windup-teeth.png":"/play/assets/props/icon-windup-teeth.png","assets/props/mega-cookie.png":"/play/assets/props/mega-cookie.png","assets/props/melt-puddle.png":"/play/assets/props/melt-puddle.png","assets/props/ornament.png":"/play/assets/props/ornament.png","assets/props/santa-hat.png":"/play/assets/props/santa-hat.png","assets/props/snowball.png":"/play/assets/props/snowball.png","assets/props/sprinkle-classic.png":"/play/assets/props/sprinkle-classic.png","assets/props/sprinkle-crystal.png":"/play/assets/props/sprinkle-crystal.png","assets/props/sprinkle-poprocks.png":"/play/assets/props/sprinkle-poprocks.png","assets/props/sprinkle-sour.png":"/play/assets/props/sprinkle-sour.png","assets/sheets/bath-idle.png":"/play/assets/sheets/bath-idle.png","assets/sheets/bath-walk.png":"/play/assets/sheets/bath-walk.png","assets/sheets/batw-idle.png":"/play/assets/sheets/batw-idle.png","assets/sheets/batw-walk.png":"/play/assets/sheets/batw-walk.png","assets/sheets/bear-idle.png":"/play/assets/sheets/bear-idle.png","assets/sheets/bear-punch.png":"/play/assets/sheets/bear-punch.png","assets/sheets/bear-throw.png":"/play/assets/sheets/bear-throw.png","assets/sheets/bear-walk.png":"/play/assets/sheets/bear-walk.png","assets/sheets/crawler-idle.png":"/play/assets/sheets/crawler-idle.png","assets/sheets/crawler-walk.png":"/play/assets/sheets/crawler-walk.png","assets/sheets/feral-idle.png":"/play/assets/sheets/feral-idle.png","assets/sheets/feral-walk.png":"/play/assets/sheets/feral-walk.png","assets/sheets/gbF-idle.png":"/play/assets/sheets/gbF-idle.png","assets/sheets/gbF-punch.png":"/play/assets/sheets/gbF-punch.png","assets/sheets/gbF-throw.png":"/play/assets/sheets/gbF-throw.png","assets/sheets/gbF-walk.png":"/play/assets/sheets/gbF-walk.png","assets/sheets/gbM-idle.png":"/play/assets/sheets/gbM-idle.png","assets/sheets/gbM-punch.png":"/play/assets/sheets/gbM-punch.png","assets/sheets/gbM-throw.png":"/play/assets/sheets/gbM-throw.png","assets/sheets/gbM-walk.png":"/play/assets/sheets/gbM-walk.png","assets/sheets/gbkidF-idle.png":"/play/assets/sheets/gbkidF-idle.png","assets/sheets/gbkidF-punch.png":"/play/assets/sheets/gbkidF-punch.png","assets/sheets/gbkidF-throw.png":"/play/assets/sheets/gbkidF-throw.png","assets/sheets/gbkidF-walk.png":"/play/assets/sheets/gbkidF-walk.png","assets/sheets/gbkidM-idle.png":"/play/assets/sheets/gbkidM-idle.png","assets/sheets/gbkidM-punch.png":"/play/assets/sheets/gbkidM-punch.png","assets/sheets/gbkidM-throw.png":"/play/assets/sheets/gbkidM-throw.png","assets/sheets/gbkidM-walk.png":"/play/assets/sheets/gbkidM-walk.png","assets/sheets/jack-idle.png":"/play/assets/sheets/jack-idle.png","assets/sheets/jack-punch.png":"/play/assets/sheets/jack-punch.png","assets/sheets/jack-throw.png":"/play/assets/sheets/jack-throw.png","assets/sheets/kidlong-idle.png":"/play/assets/sheets/kidlong-idle.png","assets/sheets/kidlong-punch.png":"/play/assets/sheets/kidlong-punch.png","assets/sheets/kidlong-throw.png":"/play/assets/sheets/kidlong-throw.png","assets/sheets/kidlong-walk.png":"/play/assets/sheets/kidlong-walk.png","assets/sheets/kidshort-idle.png":"/play/assets/sheets/kidshort-idle.png","assets/sheets/kidshort-punch.png":"/play/assets/sheets/kidshort-punch.png","assets/sheets/kidshort-throw.png":"/play/assets/sheets/kidshort-throw.png","assets/sheets/kidshort-walk.png":"/play/assets/sheets/kidshort-walk.png","assets/sheets/mmF-idle.png":"/play/assets/sheets/mmF-idle.png","assets/sheets/mmF-punch.png":"/play/assets/sheets/mmF-punch.png","assets/sheets/mmF-throw.png":"/play/assets/sheets/mmF-throw.png","assets/sheets/mmF-walk.png":"/play/assets/sheets/mmF-walk.png","assets/sheets/mmM-idle.png":"/play/assets/sheets/mmM-idle.png","assets/sheets/mmM-punch.png":"/play/assets/sheets/mmM-punch.png","assets/sheets/mmM-throw.png":"/play/assets/sheets/mmM-throw.png","assets/sheets/mmM-walk.png":"/play/assets/sheets/mmM-walk.png","assets/sheets/nutcracker-idle.png":"/play/assets/sheets/nutcracker-idle.png","assets/sheets/nutcracker-punch.png":"/play/assets/sheets/nutcracker-punch.png","assets/sheets/nutcracker-throw.png":"/play/assets/sheets/nutcracker-throw.png","assets/sheets/nutcracker-walk.png":"/play/assets/sheets/nutcracker-walk.png","assets/sheets/pmF-idle.png":"/play/assets/sheets/pmF-idle.png","assets/sheets/pmF-punch.png":"/play/assets/sheets/pmF-punch.png","assets/sheets/pmF-throw.png":"/play/assets/sheets/pmF-throw.png","assets/sheets/pmF-walk.png":"/play/assets/sheets/pmF-walk.png","assets/sheets/pmM-idle.png":"/play/assets/sheets/pmM-idle.png","assets/sheets/pmM-punch.png":"/play/assets/sheets/pmM-punch.png","assets/sheets/pmM-throw.png":"/play/assets/sheets/pmM-throw.png","assets/sheets/pmM-walk.png":"/play/assets/sheets/pmM-walk.png","assets/sheets/reindeer-idle.png":"/play/assets/sheets/reindeer-idle.png","assets/sheets/reindeer-punch.png":"/play/assets/sheets/reindeer-punch.png","assets/sheets/reindeer-throw.png":"/play/assets/sheets/reindeer-throw.png","assets/sheets/reindeer-walk.png":"/play/assets/sheets/reindeer-walk.png","assets/sheets/santa-idle.png":"/play/assets/sheets/santa-idle.png","assets/sheets/santa-punch.png":"/play/assets/sheets/santa-punch.png","assets/sheets/santa-throw.png":"/play/assets/sheets/santa-throw.png","assets/sheets/santa-walk.png":"/play/assets/sheets/santa-walk.png","assets/sheets/snowman-idle.png":"/play/assets/sheets/snowman-idle.png","assets/sheets/snowman-punch.png":"/play/assets/sheets/snowman-punch.png","assets/sheets/snowman-throw.png":"/play/assets/sheets/snowman-throw.png","assets/sheets/snowman-walk.png":"/play/assets/sheets/snowman-walk.png","assets/sheets/teddy-idle.png":"/play/assets/sheets/teddy-idle.png","assets/sheets/teddy-punch.png":"/play/assets/sheets/teddy-punch.png","assets/sheets/teddy-throw.png":"/play/assets/sheets/teddy-throw.png","assets/sheets/teddy-walk.png":"/play/assets/sheets/teddy-walk.png","assets/sheets/zombie-idle.png":"/play/assets/sheets/zombie-idle.png","assets/sheets/zombie-walk.png":"/play/assets/sheets/zombie-walk.png","assets/signpost.png":"/play/assets/signpost.png","assets/storefront-a-pro.png":"/play/assets/storefront-a-pro.png","assets/storefront-b-pro.png":"/play/assets/storefront-b-pro.png","assets/sugarpine-variant.png":"/play/assets/sugarpine-variant.png","assets/sugarpine.png":"/play/assets/sugarpine.png","assets/tile-ground.png":"/play/assets/tile-ground.png","assets/tile-lane.png":"/play/assets/tile-lane.png","assets/tile-street.png":"/play/assets/tile-street.png","assets/tiles1.png":"/play/assets/tiles1.png","assets/tiles2.png":"/play/assets/tiles2.png","assets/tilesets-cobble-dirt/wang_0.png":"/play/assets/tilesets-cobble-dirt/wang_0.png","assets/tilesets-cobble-dirt/wang_1.png":"/play/assets/tilesets-cobble-dirt/wang_1.png","assets/tilesets-cobble-dirt/wang_10.png":"/play/assets/tilesets-cobble-dirt/wang_10.png","assets/tilesets-cobble-dirt/wang_11.png":"/play/assets/tilesets-cobble-dirt/wang_11.png","assets/tilesets-cobble-dirt/wang_12.png":"/play/assets/tilesets-cobble-dirt/wang_12.png","assets/tilesets-cobble-dirt/wang_13.png":"/play/assets/tilesets-cobble-dirt/wang_13.png","assets/tilesets-cobble-dirt/wang_14.png":"/play/assets/tilesets-cobble-dirt/wang_14.png","assets/tilesets-cobble-dirt/wang_15.png":"/play/assets/tilesets-cobble-dirt/wang_15.png","assets/tilesets-cobble-dirt/wang_2.png":"/play/assets/tilesets-cobble-dirt/wang_2.png","assets/tilesets-cobble-dirt/wang_3.png":"/play/assets/tilesets-cobble-dirt/wang_3.png","assets/tilesets-cobble-dirt/wang_4.png":"/play/assets/tilesets-cobble-dirt/wang_4.png","assets/tilesets-cobble-dirt/wang_5.png":"/play/assets/tilesets-cobble-dirt/wang_5.png","assets/tilesets-cobble-dirt/wang_6.png":"/play/assets/tilesets-cobble-dirt/wang_6.png","assets/tilesets-cobble-dirt/wang_7.png":"/play/assets/tilesets-cobble-dirt/wang_7.png","assets/tilesets-cobble-dirt/wang_8.png":"/play/assets/tilesets-cobble-dirt/wang_8.png","assets/tilesets-cobble-dirt/wang_9.png":"/play/assets/tilesets-cobble-dirt/wang_9.png","assets/tilesets-grass-dirt/wang_0.png":"/play/assets/tilesets-grass-dirt/wang_0.png","assets/tilesets-grass-dirt/wang_1.png":"/play/assets/tilesets-grass-dirt/wang_1.png","assets/tilesets-grass-dirt/wang_10.png":"/play/assets/tilesets-grass-dirt/wang_10.png","assets/tilesets-grass-dirt/wang_11.png":"/play/assets/tilesets-grass-dirt/wang_11.png","assets/tilesets-grass-dirt/wang_12.png":"/play/assets/tilesets-grass-dirt/wang_12.png","assets/tilesets-grass-dirt/wang_13.png":"/play/assets/tilesets-grass-dirt/wang_13.png","assets/tilesets-grass-dirt/wang_14.png":"/play/assets/tilesets-grass-dirt/wang_14.png","assets/tilesets-grass-dirt/wang_15.png":"/play/assets/tilesets-grass-dirt/wang_15.png","assets/tilesets-grass-dirt/wang_2.png":"/play/assets/tilesets-grass-dirt/wang_2.png","assets/tilesets-grass-dirt/wang_3.png":"/play/assets/tilesets-grass-dirt/wang_3.png","assets/tilesets-grass-dirt/wang_4.png":"/play/assets/tilesets-grass-dirt/wang_4.png","assets/tilesets-grass-dirt/wang_5.png":"/play/assets/tilesets-grass-dirt/wang_5.png","assets/tilesets-grass-dirt/wang_6.png":"/play/assets/tilesets-grass-dirt/wang_6.png","assets/tilesets-grass-dirt/wang_7.png":"/play/assets/tilesets-grass-dirt/wang_7.png","assets/tilesets-grass-dirt/wang_8.png":"/play/assets/tilesets-grass-dirt/wang_8.png","assets/tilesets-grass-dirt/wang_9.png":"/play/assets/tilesets-grass-dirt/wang_9.png","assets/tilesets-grass-street/wang_0.png":"/play/assets/tilesets-grass-street/wang_0.png","assets/tilesets-grass-street/wang_1.png":"/play/assets/tilesets-grass-street/wang_1.png","assets/tilesets-grass-street/wang_10.png":"/play/assets/tilesets-grass-street/wang_10.png","assets/tilesets-grass-street/wang_11.png":"/play/assets/tilesets-grass-street/wang_11.png","assets/tilesets-grass-street/wang_12.png":"/play/assets/tilesets-grass-street/wang_12.png","assets/tilesets-grass-street/wang_13.png":"/play/assets/tilesets-grass-street/wang_13.png","assets/tilesets-grass-street/wang_14.png":"/play/assets/tilesets-grass-street/wang_14.png","assets/tilesets-grass-street/wang_15.png":"/play/assets/tilesets-grass-street/wang_15.png","assets/tilesets-grass-street/wang_2.png":"/play/assets/tilesets-grass-street/wang_2.png","assets/tilesets-grass-street/wang_3.png":"/play/assets/tilesets-grass-street/wang_3.png","assets/tilesets-grass-street/wang_4.png":"/play/assets/tilesets-grass-street/wang_4.png","assets/tilesets-grass-street/wang_5.png":"/play/assets/tilesets-grass-street/wang_5.png","assets/tilesets-grass-street/wang_6.png":"/play/assets/tilesets-grass-street/wang_6.png","assets/tilesets-grass-street/wang_7.png":"/play/assets/tilesets-grass-street/wang_7.png","assets/tilesets-grass-street/wang_8.png":"/play/assets/tilesets-grass-street/wang_8.png","assets/tilesets-grass-street/wang_9.png":"/play/assets/tilesets-grass-street/wang_9.png","assets/town-hall-pro.png":"/play/assets/town-hall-pro.png"}
       var IMG = {};
       // File-image loading: in the published in-app runtime every
       // per-file fetch crosses a message bridge, and when ~230 of
@@ -2060,12 +2073,68 @@
           var x = z.x0 + Math.random() * (z.x1 - z.x0);
           var y = z.y0 + Math.random() * (z.y1 - z.y0);
           if (!pointBlocked(x, y, 12)) {
+            // The target being walkable is not enough: the walk is
+            // a straight line, so a target whose LINE crosses a
+            // footprint or blocker pins the walker against it.
+            // Sample the path (quarter, mid, three-quarter) and
+            // resample if any sample is blocked.
+            var mx = (n.x + x) / 2, my = (n.y + y) / 2;
+            if (pointBlocked((n.x + mx) / 2, (n.y + my) / 2, 6) ||
+                pointBlocked(mx, my, 6) ||
+                pointBlocked((x + mx) / 2, (y + my) / 2, 6)) continue;
             n.tx = x; n.ty = y;
             n.walkTimeout = dist(n.x, n.y, x, y) / n.speed + 5;
             return true;
           }
         }
         return false;
+      }
+      // Is the ground `probe` units ahead along `ang` (and halfway
+      // there) walkable for a villager? Flee headings and escape
+      // steering are validated with this before committing, so a
+      // villager never runs a heading straight into a wall, a
+      // house corner, or the world rim when an open heading
+      // exists beside it.
+      function dirWalkable(x, y, ang, probe) {
+        if (pointBlocked(x + Math.cos(ang) * probe * 0.5, y + Math.sin(ang) * probe * 0.5, 8)) return false;
+        return !pointBlocked(x + Math.cos(ang) * probe, y + Math.sin(ang) * probe, 8);
+      }
+      // Open ground for a stuck villager: the nearest point on
+      // the main-street spine (scanning a little along it if a
+      // prop sits on the exact spot), the plaza heart as backup.
+      // Every lane meets the street, so steering here unwedges
+      // anyone from any corner or pocket.
+      function openGroundTarget(n) {
+        var sy = Math.max(320, Math.min(1480, n.y));
+        var offs = [0, -40, 40, -90, 90, -150, 150];
+        for (var i = 0; i < offs.length; i++) {
+          var y = Math.max(300, Math.min(1490, sy + offs[i]));
+          if (!pointBlocked(600, y, 12)) return { x: 600, y: y };
+        }
+        if (!pointBlocked(600, 375, 12)) return { x: 600, y: 375 };
+        var z = NPC_ZONES[n.zone] || NPC_ZONES.laneWN;
+        return { x: (z.x0 + z.x1) / 2, y: (z.y0 + z.y1) / 2 };
+      }
+      // Stuck detection, fed every frame with whether the
+      // villager is TRYING to move (walking, fleeing, escaping).
+      // The anchor resets whenever the villager gets more than
+      // 10 units from it, so steady progress — even a slow wall
+      // slide — never trips it. If ~1.5s passes still inside
+      // that radius, the villager is pinned: drop the current
+      // target/heading commitment and steer out toward open
+      // ground (the street spine) for a few seconds.
+      function trackStuck(n, dt, trying) {
+        if (!trying) { n.stuckT = 0; n.anchorX = n.x; n.anchorY = n.y; return; }
+        if (n.anchorX === undefined) { n.anchorX = n.x; n.anchorY = n.y; n.stuckT = 0; }
+        if (dist(n.x, n.y, n.anchorX, n.anchorY) > 10) { n.anchorX = n.x; n.anchorY = n.y; n.stuckT = 0; return; }
+        n.stuckT = (n.stuckT || 0) + dt;
+        if (n.stuckT >= 1.5) {
+          var og = openGroundTarget(n);
+          n.escX = og.x; n.escY = og.y; n.escT = 5;
+          n.stuckT = 0; n.anchorX = n.x; n.anchorY = n.y;
+          n.fleeT = 0;
+          if (n.state === "walk") { n.state = "idle"; n.idleT = 0.3; }
+        }
       }
       // Flee: while foes are alive in town, a townsfolk panics and
       // runs when any foe gets within FLEE_R, and keeps running
@@ -2120,7 +2189,22 @@
             n.fleeT = (n.fleeT || 0) - dt;
             var fmag = Math.sqrt(fx * fx + fy * fy);
             if (n.fleeT <= 0 && fmag > 0.001) {
-              n.fleeAng = Math.atan2(fy, fx);
+              var wantA = Math.atan2(fy, fx);
+              // Validate the escape heading before committing: if
+              // the ground ahead is blocked (house wall, corner,
+              // the rim), the raw away-vector runs the villager
+              // straight into it and collision cancels the run —
+              // in a two-wall corner that pin never ends. Rotate
+              // to the nearest heading whose ground ahead is open
+              // instead, so the flee slides out along the wall.
+              if (!dirWalkable(n.x, n.y, wantA, 38)) {
+                var pref = n.fleeSide || (i % 2 ? 1 : -1);
+                var rots = [pref * 0.7, -pref * 0.7, pref * 1.4, -pref * 1.4, pref * 2.1, -pref * 2.1, Math.PI];
+                for (var ri = 0; ri < rots.length; ri++) {
+                  if (dirWalkable(n.x, n.y, wantA + rots[ri], 38)) { wantA += rots[ri]; break; }
+                }
+              }
+              n.fleeAng = wantA;
               n.fleeT = FLEE_HOLD;
             }
             if (n.fleeAng === undefined) n.fleeAng = n.face;
@@ -2138,6 +2222,11 @@
               n.x += Math.cos(sa) * fs * dt;
               n.y += Math.sin(sa) * fs * dt;
               collideCircle(n);
+              // If the sidestep ALSO went nowhere, this is a
+              // two-wall corner: flip the sidestep side so the
+              // next attempt runs along the OTHER wall instead
+              // of grinding into the same one forever.
+              if (dist(ox, oy, n.x, n.y) < fs * dt * 0.25) n.fleeSide = n.fleeSide ? -n.fleeSide : 1;
               n.fleeT = 0;
             } else n.fleeSide = 0;
             // facing turns toward the actual travel direction at a
@@ -2150,10 +2239,41 @@
               n.face += Math.max(-maxTurn, Math.min(maxTurn, dd));
             }
             n.walkClock += dt * 1.65;
+            trackStuck(n, dt, true);
             continue;
           }
           if (n.state === "flee") { n.state = "idle"; n.idleT = 0.25; n.fleeSide = 0; n.fleeT = 0; }
+          // Escape steering (set by trackStuck when a villager
+          // stays pinned ~1.5s): drop everything and head for
+          // open ground — the street spine — taking the nearest
+          // unblocked heading whenever the direct line is walled.
+          // Runs until the target is reached or the timer lapses,
+          // then normal wandering resumes.
+          if (n.escT > 0) {
+            n.escT -= dt;
+            var edx = n.escX - n.x, edy = n.escY - n.y;
+            var ed = Math.sqrt(edx * edx + edy * edy);
+            if (ed < 12) { n.escT = 0; trackStuck(n, dt, false); }
+            else {
+              var ea = Math.atan2(edy, edx);
+              if (!dirWalkable(n.x, n.y, ea, 34)) {
+                var ealts = [0.6, -0.6, 1.2, -1.2, 1.8, -1.8, 2.6, -2.6];
+                for (var ei = 0; ei < ealts.length; ei++) {
+                  if (dirWalkable(n.x, n.y, ea + ealts[ei], 34)) { ea += ealts[ei]; break; }
+                }
+              }
+              var es = n.speed * 1.3, eox = n.x, eoy = n.y;
+              n.x += Math.cos(ea) * es * dt;
+              n.y += Math.sin(ea) * es * dt;
+              collideCircle(n);
+              if (dist(eox, eoy, n.x, n.y) > 0.001) n.face = Math.atan2(n.y - eoy, n.x - eox);
+              n.walkClock += dt;
+              trackStuck(n, dt, true);
+              continue;
+            }
+          }
           if (n.state === "idle") {
+            trackStuck(n, dt, false);
             n.idleT -= dt;
             if (n.idleT <= 0) {
               if (pickWaypoint(n)) { n.state = "walk"; n.walkTime = 0; }
@@ -2165,12 +2285,14 @@
             n.walkTime += dt;
             if (d < 5 || n.walkTime > n.walkTimeout) {
               n.state = "idle"; n.idleT = 2 + Math.random() * 4; // idle 2-6 seconds
+              trackStuck(n, dt, false);
             } else {
               n.face = Math.atan2(dy, dx); // facing = movement direction
               n.x += dx / d * n.speed * dt;
               n.y += dy / d * n.speed * dt;
               n.walkClock += dt;
               collideCircle(n);
+              trackStuck(n, dt, true);
             }
           }
         }
@@ -3744,8 +3866,9 @@
       }
       // TAP-TO-INTERACT hit regions, in world coords: every
       // frame, the draw pass records the on-screen rect of each
-      // of the four square NPCs' floating speech bubble and
-      // nametag plaque (padded generously — fingers are fat) so
+      // of the four square NPCs' floating speech bubble,
+      // nametag plaque (padded generously — fingers are fat)
+      // and sprite BODY (the drawn sprite plus padding) so
       // a canvas tap that lands on one can run that character's
       // interaction (see tryTapInteract12). Reset at the top of
       // every draw(), so a region exists only while its visual
@@ -4236,6 +4359,12 @@
       function drawSnap() {
         drawShadow(snap.x, snap.y, 52, "snap");
         drawSprite(IMG.snap, snap.x, snap.y, 52, snap.faceAng);
+        // Snap's BODY is a tap target too (same rule as the
+        // sellers): drawn sprite plus comfortable padding,
+        // recorded before his nametag/bubble so they stay
+        // topmost where they overlap. tryTapInteract12 only
+        // honours these in the square/intro states.
+        if (G && (G.state === "square" || G.state === "intro")) noteTapHit12("snap", snap.x - 38, snap.y - 64, snap.x + 38, snap.y + 12);
         if (G && G.state === "square") {
           drawNameTag12("Sgt. Snap", snap.x, snap.y - 58, !!(nearSeller12 && nearSeller12.id === "snap"), "snap");
         }
@@ -5735,7 +5864,6 @@
             el.setAttribute("data-diff", d.id);
             var nm = document.createElement("div"); nm.className = "nm"; nm.textContent = d.nm; el.appendChild(nm);
             var tg = document.createElement("div"); tg.className = "tag"; tg.textContent = d.tag; el.appendChild(tg);
-            var ds = document.createElement("div"); ds.className = "ds"; ds.textContent = d.ds; el.appendChild(ds);
             el.onclick = function () {
               setDifficulty12(d.id, true);
               document.getElementById("diffselect").style.display = "none";
@@ -6354,8 +6482,12 @@
         syncCounts();
         if (G.state === "square") persistRun12("square");
       }
-      // Standing Order (Baker, 150 bells, one-time PERMANENT in
-      // SAVE.standingOrder): the Baker keeps a cookie warm for you.
+      // Wind-up Teeth (Baker, 150 bells, one-time PERMANENT in
+      // SAVE.standingOrder): windup chattering teeth that eat a
+      // cookie for you. Display name lives ONLY here — the shop
+      // rows, the loadout chip and the toasts all read it from
+      // this one string.
+      var AUTO_COOKIE_NAME12 = "Wind-up Teeth";
       // While owned, the moment missing HP reaches what one regular
       // cookie heals (cookieHeal(): 3, or 5 with Better Recipe), one
       // cookie is eaten automatically through the normal doCookie
@@ -6378,7 +6510,7 @@
         doCookie();
         if (G.cookies < before12) {
           standCd12 = 1;
-          showToast12("\u{1F36A} STANDING ORDER \u2014 AUTO-ATE A COOKIE!");
+          showToast12("\u{1F36A} " + AUTO_COOKIE_NAME12.toUpperCase() + "! AUTO-ATE A COOKIE");
         }
       }
       function damageFoe(b, dmg, src, kbx, kby) {
@@ -7506,6 +7638,11 @@
       function drawSeller12(s) {
         drawShadow(s.x, s.y, 52, "seller-" + s.id);
         drawSprite(IMG[s.img], s.x, s.y, 52, Math.PI / 2);
+        // the BODY is a tap target too: the drawn sprite (52
+        // wide, feet-anchored at s.y) plus comfortable padding,
+        // recorded before the nametag/bubble so those stay
+        // topmost where they overlap
+        noteTapHit12(s.id, s.x - 38, s.y - 64, s.x + 38, s.y + 12);
         drawNameTag12(s.nm, s.x, s.y - 58, nearSeller12 === s, s.id);
         // A pending story beat outranks the shop invitation:
         // the "!" quest bubble replaces the item bubble until
@@ -7762,7 +7899,7 @@
         // Baker purchase it does not appear here at all).
         if (SAVE.standingOrder) {
           var l3 = document.createElement("div"); l3.className = "sline"; d.appendChild(l3);
-          seg(l3, "STANDING ORDER", "AUTO-COOKIE ON", "super on");
+          seg(l3, AUTO_COOKIE_NAME12.toUpperCase(), "PERMANENT \u2014 AUTO-EAT ON", "super on");
         }
         return d;
       }
@@ -8225,10 +8362,10 @@
           // survives runs and deaths, password kits never grant it).
           // Once bought the row flips to OWNED and cannot re-buy.
           if (SAVE.standingOrder)
-            rows.push({ icon: "cookie", nm: "Standing Order", ds: "OWNED. The Baker keeps a cookie warm for you. The moment you're hurt enough to need one, you eat it automatically.", price: -1, owned: true, dis: true, buy: function () {} });
+            rows.push({ icon: "icon-windup-teeth", nm: AUTO_COOKIE_NAME12, ds: "OWNED. Permanent. From now on, whenever you're hurt enough to need one and you're carrying a cookie, you eat it automatically.", price: -1, owned: true, dis: true, buy: function () {} });
           else
-            rows.push({ icon: "cookie", nm: "Standing Order", ds: "The Baker keeps a cookie warm for you. The moment you're hurt enough to need one, you eat it automatically.", price: 150, dis: B < 150,
-              buy: function () { SAVE.standingOrder = true; persist(); showToast12("STANDING ORDER \u2014 THE BAKER KEEPS A COOKIE WARM FOR YOU!"); } });
+            rows.push({ icon: "icon-windup-teeth", nm: AUTO_COOKIE_NAME12, ds: "Permanent. From now on, whenever you're hurt enough to need one and you're carrying a cookie, you eat it automatically.", price: 150, dis: B < 150,
+              buy: function () { SAVE.standingOrder = true; persist(); showToast12(AUTO_COOKIE_NAME12.toUpperCase() + " \u2014 PERMANENT AUTO-COOKIE ON!"); } });
         }
         if (id === "snap") {
           // Training: +50% punch damage per tier, 3 tiers max, priced
@@ -8359,22 +8496,59 @@
       // reload mid-quest restarts the quest, while the post-boost
       // snapshot startNight takes makes Night 1 restarts skip it
       // entirely.
+      var questSig12 = null, questPopT12 = 0, questDockBound12 = false;
+      function questLineDock12() {
+        var panel = document.getElementById("hudPanel");
+        var line = document.getElementById("questLine");
+        if (panel && line) line.style.top = (panel.offsetTop + panel.offsetHeight + 4) + "px";
+      }
+      // The full banner is a ~5-second announcement, not a
+      // permanent fixture: when the objective (stage) appears or
+      // changes, #questHud pops in its spot above the combat
+      // cluster, then collapses to the slim #questLine docked
+      // under the top readout panel, which stays while the
+      // objective is active. Counter-only updates (another
+      // cookie gathered) refresh both texts without re-popping.
+      // No active objective = neither element shows.
       function updateQuestHud12() {
         var el = document.getElementById("questHud");
+        var line = document.getElementById("questLine");
         if (!el) return;
-        if (!G || G.state !== "intro" || !G.intro) { el.style.display = "none"; return; }
+        function hideQuest() {
+          el.style.display = "none";
+          if (line) line.style.display = "none";
+          if (questPopT12) { clearTimeout(questPopT12); questPopT12 = 0; }
+          questSig12 = null;
+        }
+        if (!G || G.state !== "intro" || !G.intro) { hideQuest(); return; }
         var st = G.intro.stage;
         var obj = st === "talk" ? "Talk to Sgt. Snap in the square"
           : st === "crates" ? "Break the crates around town \u2014 gather the cookies"
           : st === "return" ? "Cookies gathered \u2014 take them back to Sgt. Snap"
           : st === "ambush" ? "Zombie in the square \u2014 PUNCH IT!"
           : st === "talk2" ? "Talk to Sgt. Snap" : "";
-        if (!obj) { el.style.display = "none"; return; }
+        if (!obj) { hideQuest(); return; }
+        var hasCount = (st === "crates" || st === "return");
         var html = "";
-        if (st === "crates" || st === "return") html += '<div class="qcount">COOKIES ' + G.intro.cookies + "/5</div>";
+        if (hasCount) html += '<div class="qcount">COOKIES ' + G.intro.cookies + "/5</div>";
         html += '<div class="qobj">\u25b8 ' + obj + "</div>";
         el.innerHTML = html;
-        el.style.display = "block";
+        if (line) line.innerHTML = (hasCount ? '<span class="qcount">COOKIES ' + G.intro.cookies + "/5</span> \u00b7 " : "") + "\u25b8 " + obj;
+        if (!questDockBound12) {
+          questDockBound12 = true;
+          window.addEventListener("resize", function () { if (line && line.style.display !== "none") questLineDock12(); });
+        }
+        if (questSig12 !== st) {
+          questSig12 = st;
+          el.style.display = "block";
+          if (line) line.style.display = "none";
+          if (questPopT12) clearTimeout(questPopT12);
+          questPopT12 = setTimeout(function () {
+            questPopT12 = 0;
+            el.style.display = "none";
+            if (line && questSig12) { questLineDock12(); line.style.display = "block"; }
+          }, 5000);
+        }
       }
       function spawnQuestCrates12() {
         var anchors = CRATE_ANCHORS12.slice();
@@ -8440,6 +8614,7 @@
         G.night = 1; G.wave = 0; G.nt = null;
         G.introPending = true;
         G.intro = { stage: "talk", cookies: 0, foe: null };
+        questSig12 = null; // a (re)started quest always announces its first objective with the full banner
         G.btns = { punch: false, cookie: false, throw: false, gummy: false }; // a fresh run spawns with NO combat buttons: PUNCH is Snap's grant at the first talk
         bears = []; thrown.length = 0; bullets.length = 0;
         shots12 = []; drops12 = []; puddles12 = []; rings12 = []; bossRef = null;
@@ -8732,14 +8907,14 @@
         }
       }
       // TAP-TO-INTERACT: given a world-space point, find the
-      // topmost bubble/nametag hit region recorded by the last
-      // draw and run that NPC's interaction. Returns true when
-      // the point landed on a bubble/nametag at all (in the
-      // square/intro states where those visuals live), so the
-      // caller consumes the tap and never starts a move-drag
-      // with it — even when the interaction itself is gated off
-      // by range, the finger was clearly aimed at the character,
-      // not at movement.
+      // topmost bubble/nametag/BODY hit region recorded by the
+      // last draw and run that NPC's interaction. Returns true
+      // when the point landed on a bubble/nametag/body at all
+      // (in the square/intro states where those visuals live),
+      // so the caller consumes the tap and never starts a
+      // move-drag with it — even when the interaction itself
+      // is gated off by range, the finger was clearly aimed at
+      // the character, not at movement.
       function tryTapInteract12(wx, wy) {
         if (!G || (G.state !== "square" && G.state !== "intro")) return false;
         for (var i = tapHits12.length - 1; i >= 0; i--) {
