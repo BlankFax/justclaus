@@ -448,7 +448,13 @@
       .jcpanel .card { background: #1b2140; border: 3px solid #3c4678; border-radius: 10px; width: 96px; padding: 8px 4px 6px; text-align: center; cursor: pointer; }
       .jcpanel .card.locked { opacity: .45; cursor: default; }
       .jcpanel .card img { width: 56px; height: 56px; object-fit: contain; image-rendering: pixelated; }
-.jcpanel .card canvas.portrait { width: 64px; height: 64px; image-rendering: pixelated; }
+/* Portrait canvas centered in its card: the global canvas rule
+         above sets display:block, so without auto margins this
+         64px canvas sat flush-left in the 96px card and every
+         fighter rendered ~9px left of the box center. margin auto
+         centers the canvas itself; paintCharPortrait12 centers the
+         sprite's visible content inside the canvas. */
+.jcpanel .card canvas.portrait { display: block; margin: 0 auto; width: 64px; height: 64px; image-rendering: pixelated; }
       .jcpanel .card .nm { font-size: 11px; font-weight: bold; margin-top: 3px; line-height: 1.25; }
       .jcpanel .card .ds { font-size: 9px; opacity: .85; margin-top: 2px; line-height: 1.3; }
       .jcpanel .card .req { font-size: 9px; color: #ffd23f; margin-top: 2px; line-height: 1.3; }
@@ -7665,7 +7671,10 @@
       // Character-select portraits: each card paints its OWN
       // character — the idle strip's SOUTH frame (frame 0 of the
       // 8-direction strip), cropped tight to the sprite's opaque
-      // pixels and scaled to fill the card, bottom-anchored. (The
+      // pixels, the crop's content center placed on the canvas
+      // center with its feet on a baseline shared by every slot;
+      // the canvas itself is centered in the card by CSS (auto
+      // margins — see .jcpanel .card canvas.portrait). (The
       // old cards pointed an <img> at the whole 768x96 idle strip,
       // so every slot showed the same squished row of all eight
       // rotations.) Locked characters paint as dark silhouettes of
@@ -7674,6 +7683,7 @@
       var __portraitC = document.createElement("canvas");
       __portraitC.width = 96; __portraitC.height = 96;
       var __portraitX = __portraitC.getContext("2d");
+      __portraitX.imageSmoothingEnabled = false; // keep the bbox scan on hard pixel edges, no blurred alpha halo
       function paintCharPortrait12(cv, spr, locked) {
         var img = IMG["pl_" + spr];
         var x2 = cv.getContext("2d");
@@ -7696,8 +7706,16 @@
           var bw = maxX - minX + 1, bh = maxY - minY + 1;
           var sc = Math.min(92 / bw, 92 / bh);
           var dw = bw * sc, dh = bh * sc;
+          // Center on the CONTENT bounding box, not the frame:
+          // the cropped content's horizontal center lands exactly
+          // on the canvas center (48) for every fighter, wide or
+          // narrow, and every fighter's feet stand on the same
+          // baseline (content bottom at y=94) so the row reads
+          // even. Locked silhouettes below reuse this same draw,
+          // so they inherit the identical centering.
+          var dx = (96 - dw) / 2, dy = 94 - dh;
           x2.clearRect(0, 0, 96, 96);
-          x2.drawImage(img, minX * (fw / 96), minY * (fh / 96), bw * (fw / 96), bh * (fh / 96), (96 - dw) / 2, 96 - dh - 2, dw, dh);
+          x2.drawImage(img, minX * (fw / 96), minY * (fh / 96), bw * (fw / 96), bh * (fh / 96), dx, dy, dw, dh);
           if (locked) {
             x2.globalCompositeOperation = "source-in";
             x2.fillStyle = "#10101c";
@@ -7709,6 +7727,21 @@
           var hd = x2.getImageData(0, 0, 96, 96).data, hs = 0, hi;
           for (hi = 0; hi < hd.length; hi += 401) hs = (hs * 31 + hd[hi]) >>> 0;
           cv.setAttribute("data-hash", String(hs));
+          // centering stamp: the PAINTED content's measured bbox
+          // center (fraction of canvas width) and bottom edge, so
+          // tests can prove every slot's visible content sits on
+          // the box center and the shared baseline
+          var cMinX = 96, cMaxX = -1, cMaxY = -1, cy2, cx2;
+          for (cy2 = 0; cy2 < 96; cy2++) for (cx2 = 0; cx2 < 96; cx2++) {
+            if (hd[(cy2 * 96 + cx2) * 4 + 3] > 8) {
+              if (cx2 < cMinX) cMinX = cx2; if (cx2 > cMaxX) cMaxX = cx2;
+              if (cy2 > cMaxY) cMaxY = cy2;
+            }
+          }
+          if (cMaxX >= 0) {
+            cv.setAttribute("data-cx", String(Math.round(((cMinX + cMaxX + 1) / 2 / 96) * 1000) / 1000));
+            cv.setAttribute("data-cbottom", String(cMaxY + 1));
+          }
           return true;
         }
         if (!paint()) {
@@ -8378,7 +8411,7 @@
         crates: function () { var o = []; for (var i = 0; i < crates12.length; i++) { var c = crates12[i]; o.push({ x: c.x, y: c.y, kind: c.kind, v: c.v, type: c.type, opened: c.opened, quest: !!c.quest }); } return o; },
         cratesOpened: function () { return cratesOpened12; },
         breakCrate: breakCrate12, spawnCrates: spawnCrates12,
-        charPortraits: function () { var o = []; var cs = document.querySelectorAll("#charGrid canvas.portrait"); for (var i = 0; i < cs.length; i++) o.push({ id: cs[i].getAttribute("data-char"), sprite: cs[i].getAttribute("data-sprite"), hash: cs[i].getAttribute("data-hash") }); return o; }
+        charPortraits: function () { var o = []; var cs = document.querySelectorAll("#charGrid canvas.portrait"); for (var i = 0; i < cs.length; i++) o.push({ id: cs[i].getAttribute("data-char"), sprite: cs[i].getAttribute("data-sprite"), hash: cs[i].getAttribute("data-hash"), cx: cs[i].getAttribute("data-cx"), cbottom: cs[i].getAttribute("data-cbottom") }); return o; }
       };
 
 
