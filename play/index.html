@@ -15,7 +15,7 @@
     <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
-    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black" />
     <meta name="apple-mobile-web-app-title" content="Just Claus" />
     <meta name="theme-color" content="#17102a" />
     <title>Just Claus - 12 Nights</title>
@@ -388,6 +388,19 @@
         font-family: Verdana, Geneva, sans-serif; color: #fff; cursor: pointer; }
       #msg .big { font-size: 25px; font-weight: bold; text-shadow: 3px 3px 0 #000; line-height: 1.3; }
       #msg .small { margin-top: 10px; font-size: 13px; opacity: .9; line-height: 1.5; white-space: pre-line; }
+      /* Death screen: the announcement sits in the TOP HALF of the
+         screen (not dead-center), and the screen itself is inert —
+         no tap-anywhere-to-continue. The only ways out are the
+         RESTART DAY button (revealed after a short beat, see die12)
+         and the smaller TITLE SCREEN secondary under it. */
+      #msg.dead { justify-content: flex-start; padding-top: calc(12vh + env(safe-area-inset-top)); cursor: default; }
+      #btnRestartDay { margin-top: 24px; font-family: Verdana, Geneva, sans-serif; font-size: 17px; font-weight: bold;
+        letter-spacing: 1px; color: #fff; background: #14662c; border: 3px solid #aef2b0; border-radius: 26px;
+        padding: 14px 34px; cursor: pointer; touch-action: manipulation; box-shadow: 0 5px 14px rgba(0,0,0,.5); }
+      #btnRestartDay:active { transform: translateY(2px); }
+      #btnMsgTitle { margin-top: 12px; font-family: Verdana, Geneva, sans-serif; font-size: 11px; font-weight: bold;
+        letter-spacing: 1px; color: #ffe9b8; background: rgba(27,33,64,.85); border: 2px solid rgba(255,233,184,.6);
+        border-radius: 18px; padding: 8px 18px; cursor: pointer; touch-action: manipulation; }
       #toast { position: absolute; top: calc(12px + env(safe-area-inset-top)); left: 50%; transform: translateX(-50%); z-index: 40; background: #8c6a00;
         border: 2px solid #ffd23f; border-radius: 10px; padding: 7px 14px; font-weight: bold; font-size: 12px;
         font-family: Verdana, Geneva, sans-serif; color: #fff; box-shadow: 0 4px 14px rgba(0,0,0,.5); white-space: nowrap; }
@@ -473,6 +486,8 @@
       .charcell.locked { opacity: .5; cursor: default; }
       .charcell.active { border-color: #ffd23f; background: rgba(255,210,63,.13); cursor: default; }
     </style>
+  
+    <style id="pwa-size-fix">html{height:100%}body{position:fixed;inset:0;width:100%;height:100%;overflow:hidden}.frame{position:fixed;inset:0;width:100%;height:100%}</style>
   </head>
   <body>
     <div class="frame" id="frame">
@@ -512,7 +527,7 @@
         <button class="bigbtn" id="btnShopClose">DONE</button>
       </div>
       <div id="cards" style="display:none"><h2>NIGHT CLEAR \u2014 PICK 1</h2><div id="cardsPw"></div><div id="cardsNote"></div><div id="cardRow"></div></div>
-      <div id="msg" style="display:none"><div class="big" id="msgBig"></div><div class="small" id="msgSmall"></div></div>
+      <div id="msg" style="display:none"><div class="big" id="msgBig"></div><div class="small" id="msgSmall"></div><button id="btnRestartDay" type="button" style="display:none">RESTART DAY</button><button id="btnMsgTitle" type="button" style="display:none">TITLE SCREEN</button></div>
       <div id="toast" style="display:none"></div>
       <div id="heartsHud"></div>
       <div id="healBtns"><button id="btnMega" type="button" style="display:none">MEGA<small id="megaCt">0</small></button><button id="btnCookie" type="button">COOKIE<small id="cookieCt">1</small></button></div>
@@ -6652,12 +6667,28 @@
       }
 
       // ---------- flow ----------
+      // Death-screen button reveal timer: RESTART DAY / TITLE only
+      // appear ~0.8s after the death announcement, so a combat tap
+      // already in flight when the player dies can't hit them.
+      var deathBtnTimer12 = null;
+      function resetMsgButtons12() {
+        if (deathBtnTimer12) { clearTimeout(deathBtnTimer12); deathBtnTimer12 = null; }
+        var rb = document.getElementById("btnRestartDay"), tb = document.getElementById("btnMsgTitle");
+        if (rb) rb.style.display = "none";
+        if (tb) tb.style.display = "none";
+      }
       function showMsg12(big, small) {
+        resetMsgButtons12();
+        document.getElementById("msg").classList.remove("dead");
         document.getElementById("msgBig").textContent = big;
         document.getElementById("msgSmall").textContent = small || "";
         document.getElementById("msg").style.display = "flex";
       }
-      function hideMsg12() { document.getElementById("msg").style.display = "none"; }
+      function hideMsg12() {
+        resetMsgButtons12();
+        document.getElementById("msg").classList.remove("dead");
+        document.getElementById("msg").style.display = "none";
+      }
       // ---------- title menu: CONTINUE / NEW GAME / START ----------
       // A saved run record no longer restores on a silent tap: the
       // title shows two explicit choices. CONTINUE restores the run
@@ -6665,8 +6696,9 @@
       // ONLY the run record and goes to character select - permanent
       // progress (SAVE: Mega Cookies, unlocks, trophies) is kept.
       // With no run record there is just the START option. The death
-      // flow is untouched: deadPending still taps through to the
-      // night restart, with the menu swapped for a retry hint.
+      // flow: the death screen's own RESTART DAY button (or the
+      // title's TAP TO RETRY hint via deadPending) restarts the day
+      // in the square — see restartDayToSquare12.
       function refreshTitleMenu() {
         var cont = document.getElementById("btnContinue");
         if (!cont) return;
@@ -6684,13 +6716,36 @@
         } else hint.style.display = "none";
       }
       function titleChoiceActive() { return !!(pendingRun12 && G && G.state === "title" && !G.deadPending); }
-      // Death / retry restart: normally the snapshot's night from
-      // wave 1 — but a snapshot taken at the intro's start restarts
-      // the quest instead (it never finished, so it never counted).
-      function restartFromSnapshot12() {
+      // Death / retry restart (RESTART DAY): back to the SQUARE at
+      // the start of the day the player died on — run state restored
+      // from the night-start snapshot (the same state Continue
+      // uses), day phase, shops open, START NIGHT for that night
+      // ready. The player starts the night again from the square
+      // when ready; nothing drops them straight back into wave 1.
+      // Exception: a snapshot taken at the intro's start restarts
+      // the quest instead (it never finished, so it never counted —
+      // the intro IS the start of Day 1).
+      function restartDayToSquare12() {
+        if (!G || !G.snapshot) return;
+        var snapNight = G.snapshot.night;
+        var intro = !!G.snapshot.introPending;
         restoreSnapshot();
-        if (G.snapshot && G.snapshot.introPending) startIntro();
-        else startNight(G.snapshot.night);
+        hideMsg12();
+        G.deadPending = false;
+        if (intro) { startIntro(); return; }
+        spawnQueue12 = []; G.wave = 0;
+        G.night = Math.max(0, snapNight - 1); // square counts cleared nights: START NIGHT shows snapNight again
+        enterSquare();
+        showBanner12("BACK IN THE SQUARE \u2014 START NIGHT " + snapNight + " WHEN READY", 2.4);
+      }
+      function restartFromSnapshot12() { restartDayToSquare12(); }
+      // Death screen's secondary option: leave for the title screen
+      // (deadPending keeps the TAP TO RETRY hint armed there, which
+      // lands in the same square restart).
+      function deathToTitle12() {
+        if (!G || G.state !== "dead") return;
+        hideMsg12(); G.state = "title"; G.deadPending = true;
+        document.getElementById("titleScr").style.display = "block"; refreshTitleMenu();
       }
       function doContinue() {
         if (!G || G.state !== "title") return;
@@ -6712,8 +6767,9 @@
       function advanceFromMsg() {
         if (!G) return;
         if (G.state === "dead") {
-          hideMsg12(); G.state = "title"; G.deadPending = true;
-          document.getElementById("titleScr").style.display = "block"; refreshTitleMenu();
+          // Death screen is inert: stray taps / keys do nothing.
+          // Only the RESTART DAY and TITLE SCREEN buttons act.
+          return;
         } else if (G.state === "victory") {
           hideMsg12(); G.state = "title";
           document.getElementById("titleScr").style.display = "block"; refreshTitleMenu();
@@ -6729,7 +6785,19 @@
       function die12() {
         sfx("death");
         G.state = "dead"; G.deaths++;
-        showMsg12("You died. Christmas is over.", "Tap to continue");
+        showMsg12("You died. Christmas is over.", "");
+        // Announcement in the top half; the old "Tap to continue"
+        // line is now a real RESTART DAY button (plus a smaller
+        // TITLE SCREEN secondary), revealed after a ~0.8s beat so a
+        // combat tap already in flight can't accidentally hit it.
+        document.getElementById("msg").classList.add("dead");
+        deathBtnTimer12 = setTimeout(function () {
+          deathBtnTimer12 = null;
+          if (!G || G.state !== "dead") return;
+          var rb = document.getElementById("btnRestartDay"), tb = document.getElementById("btnMsgTitle");
+          if (rb) rb.style.display = "";
+          if (tb) tb.style.display = "";
+        }, 800);
       }
       function nightClear() {
         sfx("jingle");
@@ -7407,8 +7475,24 @@
       bindBtn12("btnContinue", doContinue);
       bindBtn12("btnNewGame", doNewGame);
       bindBtn12("btnTitleStart", doContinue);
-      document.getElementById("msg").addEventListener("click", function () { advanceFromMsg(); });
-      document.getElementById("msg").addEventListener("touchstart", function (e) { e.preventDefault(); advanceFromMsg(); }, { passive: false });
+      // Death-screen buttons: the ONLY active controls on the death
+      // screen. Guards key on the dead state so a double-fired
+      // pointerdown+touchstart pair can't run the action twice.
+      bindBtn12("btnRestartDay", function () { if (G && G.state === "dead") restartDayToSquare12(); });
+      bindBtn12("btnMsgTitle", function () { if (G && G.state === "dead") deathToTitle12(); });
+      // Keep button clicks from bubbling into the #msg tap handler
+      // below (a TITLE SCREEN tap must not read as a screen tap).
+      document.getElementById("btnRestartDay").addEventListener("click", function (e) { e.stopPropagation(); });
+      document.getElementById("btnMsgTitle").addEventListener("click", function (e) { e.stopPropagation(); });
+      document.getElementById("msg").addEventListener("click", function (e) {
+        if (e.target && e.target.closest && e.target.closest("button")) return;
+        advanceFromMsg();
+      });
+      document.getElementById("msg").addEventListener("touchstart", function (e) {
+        e.preventDefault();
+        if (e.target && e.target.closest && e.target.closest("button")) return;
+        advanceFromMsg();
+      }, { passive: false });
       window.addEventListener("keydown", function (e) {
         if (!G) return;
         var codePanelEl = document.getElementById("codePanel");
@@ -7453,7 +7537,7 @@
         punchFistReach: PUNCH_FIST_REACH, punchOldCenterRange: PUNCH_RANGE,
         damageFoe: damageFoe, killFoe: killFoe, hurtPlayer: hurtPlayer,
         nightClear: nightClear, enterSquare: enterSquare, die: die12, victory: victory12,
-        advanceFromMsg: advanceFromMsg, showCharSelect: showCharSelect, showTrophies: showTrophies,
+        advanceFromMsg: advanceFromMsg, restartDay: restartDayToSquare12, deathToTitle: deathToTitle12, showCharSelect: showCharSelect, showTrophies: showTrophies,
         openShop: openShop, shopRowsFor: shopRowsFor, isUnlocked: isUnlocked, awardTrophy: awardTrophy,
         snapshot: snapshot, restoreSnapshot: restoreSnapshot, syncCounts: syncCounts,
         persistRun: persistRun12, clearRun: clearRun12, restoreRun: restoreRun12,
