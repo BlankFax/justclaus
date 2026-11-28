@@ -259,6 +259,17 @@
       /* ===== Just Claus - 12 Nights additions ===== */
       #btnCluster { flex-direction: column; align-items: flex-end; }
       #btnCluster .btnRow { display: flex; gap: 14px; }
+      /* Auto-switch flash: when a dry THROW rolls over to the next
+         stocked sprinkle type, the new type's name pops briefly just
+         above the button cluster (right over THROW), then fades.
+         Non-blocking, pointer-events none. */
+      #throwFlash { position: absolute; bottom: calc(100% + 8px); right: 0; z-index: 6;
+        font-family: Verdana, Geneva, sans-serif; font-size: 12px; font-weight: bold; letter-spacing: 1px;
+        color: #ffd76e; background: rgba(16, 8, 26, .82); border: 2px solid #ffd76e; border-radius: 10px;
+        padding: 5px 10px; white-space: nowrap; pointer-events: none;
+        opacity: 0; transition: opacity .22s ease; }
+      #throwFlash.show { opacity: 1; }
+      @media (prefers-reduced-motion: reduce) { #throwFlash { transition: none; } }
       @media (max-width: 560px) { #btnCluster .btnRow { gap: 12px; } }
       #btnCluster button small, #healBtns button small, #shieldBtns button small {
         position: absolute; right: -5px; bottom: -5px; z-index: 2;
@@ -447,7 +458,7 @@
          right-aligned under the hearts; only shown while the player
          carries a shield (or one is running, badge = seconds left) */
       #shieldBtns { position: absolute; top: calc(152px + env(safe-area-inset-top)); right: calc(9px + env(safe-area-inset-right)); z-index: 14; display: flex; }
-      #btnShield { background-color: #c2185b; background-size: 84%; background-image: url("data:image/png;base64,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"); }
+      #btnShield { background-color: #c2185b; background-size: 84%; background-image: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAABgCAYAAADimHc4AAAPR0lEQVR4nO2ce1RU173HP5uBmWGYEXkIEbRob6KQaFRIvJh1UyKYyNWVdiUa8sAmF1s1MWKCuXHF3sSYZ3s1XlHbpMYuqFbTmMhKUy8G02AyMasYE6zPiuYmgaqo+MAHMjMww75/HM4wwwz4WPYcwPmuBTOz9z7n7PP97f37/fZv/86BEEIIIYQQQgghhBBCCCGEEDSF0LsDPQFWESfV75GGCE66j2vGS7hWF+qpsIkkaTa0caNHEkUY2z0tml7/uhaAkSgpcfG8SIFw+Nh9WPM+hGl+xR4CI1HSKMw8EZFMWqF+NFyXM0DV+U9EJDNhjpEzF1s56b6gS1+uqxlgFXHSKuLkSMKpnDifu+cYAahcfZ6xkalEEqF5n66bGWAkSmZixISbp4oGc473AZBScYAs0qRLv66LGWAkSmYIKybczC1KQUpo552y5Wd40DSaUUOTdelbnxeAkSg5FAuxtPFUUQo5GaVkDVmJEDDM9DMSpSAhwgCAg1bN+9enVZBK/o/CrDzwdBzZGaW4TzUBIIHl/72EAls6te5mBurUxz47A4xEyehwm5f8tnadE241Ya8rxPz1mIBjQkb4GkEd+T8OS+DuuUYkMOG23yuVZoXkldvKWWi7g4ZWj64BmT41A4xESSNR0ib6MztiMHfPUciXUoJT0e9bqwtIqMxmsDAD0CxcOva4D80AddQDrChSNLr0bWCOoPLrAoSAsj0bvbpfb/SJGaCGFUaKCFbMSwnaRiV/94ZYjXvXPXq9AKwiTg7FwgwRzYyipC7biXY9f+jYNzyVNino6A+5oVcIq4iTyTKM2RGDSb2MgNruDbGMMLQByspXb/0PvXgGGImSJtnCkuFTL0l+mBBICfXH/o9HbrqDqtrvNOrlpdErBWAVcfLJsERqbn4M06SvSHc8G7SdoMPD3FZ8hl+kTuLYkeO6xX2CodepoAHhN8hZHguL/vAhADlrRgHnYURHG5V0Z/ntPkduAaDW3YwFRf10VkPKQkxbtdRrBKB6OrM8Fu58OhbWbPer911LRTcUACAnlwKQlbKSTUUVVNV+5x39nT/1Qq8QgBrNfCg8meFzBDn7Z/nVV96yClftFBIt/QA4l6AQ778Q6IA66n3JX35gsy5eUI+3AVYRJ6PDbV7yJ+x/3K9eZt/E8Jp8TEPKOJdQyrmEUiXc3MX5gnk+d/36BbbjYIfBQJM8rWlgokcKQA0pWEWcNGHmeZHE8DmC1Jpp3jbuySPgwQzEgH4MmprlVUFqnL+zBO76wZ1Br9UsXLibFKG0eQzX+E4ujR4lgDiRLNUoZoawkomRheGJpBaGMTJ5GYM8VqXhY5l8/OZaMEdQ/0wJ9c+UMD7hjQ7yO+FAyQc8+NqzrHXs8itvFi7GPfYYBocLE25cOP+5NxgEPcIG2ESSdMlzuHAyFAsPeCz8qCjWbxDvq5/HvhGQUJkNi7/hntmPcvrlDViMih4/9quNUBD8/ElOY9ByizRhS/0B+0o+uMZ3dPnQXQBWESeN8gITRTTrisuw1xaCCNThAjhVlYXI2QrA4Nc8+CoMVRBdofLrQOn0s8RgcHTYBBNmmq7yPq4WugsAYLywMaMoCXtdYdDYvKt2CgDx48oAGFCZDXiu+Doxwl9IyQv+gwbg9KFvrvhc1wo9xgZ88uvAlECBQr55SBnmIWVKbB9oyN5Kc4u/N9P5t4pswyLvdysiqN+/313HGZ2o6BECSMXMRMO/sGdDrDd8oKoc8xBl1Ev1X1f+ZRc49rsKDI0Osg2LeOgeZf1gkSYyXn7O22ab+zh7cXNaHtV8b0xXAajRzDxbOnekjSUp4gZAIf5UVRbx4+yAD/k+OFCwvctRr0KIDttwbu2nZPx0Ep85dwddC7RI7T0g6CE24MYbM5TP1Fv4tmoA8ePsSGBUeS4AuyZVXPIcpsT+AWWpJZng6wA5WzkhJPf88gVOt2q/6g0G3VXQSOGfiaCSn1aSiaHRgaHRwejNuZc8z+UISUUw8o3te8RaQ3cBBENaSaafW3m5QvBFxvqsS7qmPQG6C+A3w6YDcNDT6C0Lpk6CCSFYu+6ghhx80fCH/2Wh7Q4iDRF+T8poBd0EECeSZS4momdPZltWGYedFzh38/tIFHVSnW9n5zS7n6E1NDrIWJ/l/e06cRaAndPsfuf2bQPgiYmkOt+Ova6QRumitbLaW1e2ZyMDB91Aluc6dENjhInP6wqRvi5OEG+nOt+OJyYSwPupwhMT6RcDSivNDLhOMPuQ4G7jyCdVfn3RA7oIwEiUBLj3JkWlhLWnLHSe/77E7ppUweGBBu8sEEJRQb7kjt6c66f3m1tcVOd3zA6BQnTUECV7YtOWVd46a/sSXGs1pIsbahRmxtCGcdIOfGMPAkUIagpJ5+hmQ/ZWBgdRQaM352JodAAOQCG+Znr7jlkXdL60YLr3+/IDmymKnsS6po04PNq6p7quA9SRH91QgJysbKSklXZ4QM0tLr8RrdqF9HVZpK/LohmXD/mKOvLOiC6ItyL4+KPygPLIJMg6EMblO7PXBpoLQJ3i94Yr6YPDDuSz57t9mCa3G0+fhVNnN9JXOKDYhyvFXulg8ePT4VQeLy2dezW3cE2hiw0wyRZmjHyA9HVZJJwIHgJobnERPe9eqvPt3r/OhKeVZjJ6cy45t5V2e72YtbcCsHxZHRdp498XPMy+v3zOi8+sIM+Wfm1u6iqhiwoaL2w0HzkFoHzG+NerhvPAiUDC1RlSnW8nrVRZLZ8t+j1pLYr3YzGaAjyl2IJMPtpkwsVRclDqnt9TCntKKSv+M3kvLAVQMqaltmkpms4Am0iSJsykErjsz0pZ6fXXOyOtNNPrXlZPU1zS7MQ3ODB9u5dsi9HkVU9qCMPQ6CAuJQUxJoVVhzaSSYdgxmBjDDamPT2FmzMnAnBYh4CcpuFXm0iSRgR/H1bgNZx/jWnGPPkrBlRm05C9NeAYX72/c5odKTsWWtXtC7DR5R2G2BeqUV5RXMcYbF32qwYnQyPi+aL1BHtxa5oZoakKkrgYjymALAmczNka4LmM3pyLwai0PTywYwOys3ekej5ppZmYEvtjaHTQ3OIiaX4+q39e0i35ebZ0Glo9POjcgUtj8qGHhKMFgT6/r3sJioAC2pTn+i3EVCM9Ivl/+PvRIo69P5izXfijU2cuJTmsBezbWFlTjgun5uSDhgJQc3wejRwFgGVQPNvuKgO//E0FncnvHG7w1fVCdBKegP318xBCsGTLct6Y+WbXnbJv4/WazfxRnteFfNDaDZXnGTfkhwBcuHgxaJPhNfkBKmrX5Ao/a+Xr5fRfc6t35eyLjcWneXbiU912Z/mBzayW53QjHzQWwHhhw1GvfN81qQJX+e2YJ3/lpySs1Uf8jvGS7dNIDUEA/NAQo+yceVPjlJV1/3AbppRhXfbFXvIKb8mTupIPOi3EmjIG+Y/adnJzRrwd0NbQ6AgwzpEP3xnQZnR5rnJOARvfW0V+wUvd9uFd91FcInjClpbQTACRhggeN/8rAAdT1yMlHGz61q/N2QXrA46z/tfUgLK/RS4JKHOdOIuUsHpZPVPzZgXUqxgxNoVX335Sc3ezK2hihK0iTmZ5wrA9NIGahFKklFT+phU4jpTGQEPqg8/rCi95fk9MJAmzp7Jh8SEc1LFp/VJv3dSZS/3aLlv4HBW4egT5oLEbenZAqTcB65UlSiy+sOgRpj4dx/CafOBIwDHBBCMlyCljEWU7AIibfz8bXinmy/p9AT7/xrefARR/f3fzQRajv973haYCaFjp4sm7p3NDbseuVaIUpDuepX9WIueqAwXQFXZGLmF0TC6x92bibnLxTt1H3S64AD70nKYN7VPQu4MmNqBFOqnAxRkRwcHU9dhrCwmPt/LFc4u5yzyKX6x6jq0n/jPguM5BNT9IZeSLtCRWLn6x2+vn2dJ578JOKnDpkv3WHbQRABdFi3SyyX0MgJzbStk5dxn9LDH0s8TQ2B6BlFPG+h2nLrS88PkuBFTun0n1p1Vsqd/b5ehXyS9GX3+/K2jmBZlENEDQ2P382FxWF9cH9W5SSzI7hCAB0bFlKYB331nqF+X0har339L4yccrgWYCkChPoXz284Vdthmf8AbRj473K/MNugnht97io+IzJA28McDTUVHrbuZNT4NucZ7LgaYLsR2GdgPoDNz4vi9lAg8veIStnkXeXCBPTGSHHWh/aCO6oQDT12NYvayeh+6Z5U3o7SyEPFs6ax272IsbQc/NkNPMC2qSpwWeOPkrz3b+LUiG2k0XlK7k3FaKNNRxZtN2dk2uQEpJhmM+VVs/Y8WhPwGv0r+LbYypM5fyj88+ZpzBQMUhOxW4aJFOWuiZox803pBR39n5afGf2PPy6oD6882N/Nb5pfetJ67y21l76ENvve9OWk37A3V//OU7vPfbEm6ZeB8A/f9Ry7a/lPCERwk69VTVo0Lz/YAowmh4cT3B3PF+lhiGeuLZsyGWL+v3MVhsCbp96Yv93zf6/Q6r+pY1nlMITMgebHxVaGoDWqSTv8kmjhuauXXhjKBtXp/7OhPiRzNYmNvz5zowILy/97sqmFfffpJbJt7H/i0fkLytkmXnN/MlAtmDwg3dQVsBcFG4hJGXzmzqso0Yk8Jre9YFkD/cEEWsbGW4ISrgGHvJK+RNzfPG93sL+aBjcq7v46EqUuKDv/EqGOnQMQtiZSvvFi+gBicCU68hH3TaE3YRrjxY3ckOxM2/nyPrPmnPz1HKOpN/0HPRWz7KMhyA9y7s5C15Epcw6vas19VCcwG0SCfbBdib7Ey59RH21fk8o2uO4HcVK1EpD0Z+l8TTBtJJCxd7zegHPQTARWHELNd4TvFwfDy0CyBh7EhwtnJRQJQMrnbUNMLdzQeZx0kwgMtjbPf1exfxKnRLSzHh9vs9aNoEnvjpj0mUgTz6jvj35QWOijZvXW/S98Gga17QzuqqS7YZZRnuT7ygV4/4ztBFAC3SyXbCON/cSD9LDGMK7mfRtJ+Q2L4wHxuZypBwC7XuZh44b++TxKvQxQ1V1wPLnF94y9TQQp4tne9bj/Pyhb/ys5adXnXTJE+LvkY+6KyC1NfFv7R0LqmYGRuZyvjzytsNXcIInt6v4y8F3W7OKuJkLiZSMVOJ4tufkW18j/JK4b442oNB15tUX9ZxJtyAw9PaJ3X8paDrzarvAoW+r2pCCCGEEEIIIYQQQgghhBBCCCEEgP8HGHnHHWnQ8eYAAAAASUVORK5CYII="); }
       #btnShield.active { border-color: #ffd9ec; box-shadow: 0 0 0 2px #ffd9ec, 0 0 16px 4px rgba(255,120,180,.7), inset 0 -7px 0 rgba(0,0,0,.26), inset 0 5px 7px rgba(255,255,255,.38); }
       @media (max-width: 560px) { #questHud { top: calc(152px + env(safe-area-inset-top)); } }
       /* hearts HUD: below the top bar, right side, double size.
@@ -500,6 +511,7 @@
       <div id="banner">PLAZA CLEAR</div>
       <div id="boom">BOOM!</div>
       <div id="btnCluster">
+        <div id="throwFlash"></div>
         <div class="btnRow"><button id="btnSuper" type="button" style="display:none">SUPER</button></div>
         <div class="btnRow"><button id="btnThrow" type="button">THROW<small id="throwCt">60</small></button><button id="btnGummy" type="button">GUMMY<small id="gummyCt">8</small></button></div>
         <div class="btnRow"><button id="meleeBtn" type="button">PUNCH</button></div>
@@ -531,7 +543,7 @@
       <div id="toast" style="display:none"></div>
       <div id="heartsHud"></div>
       <div id="healBtns"><button id="btnMega" type="button" style="display:none">MEGA<small id="megaCt">0</small></button><button id="btnCookie" type="button">COOKIE<small id="cookieCt">1</small></button></div>
-      <div id="shieldBtns"><button id="btnShield" type="button" style="display:none">SHIELD<small id="shieldCt">0</small></button></div>
+      <div id="shieldBtns"><button id="btnShield" type="button" style="display:none">BITE<small id="shieldCt">0</small></button></div>
       <div id="questHud" style="display:none"></div>
       <div id="dialogue" style="display:none"><div id="dlgName"></div><div id="dlgText"></div><div id="dlgHint">TAP &#9656;</div></div>
       <button id="btnMusic" type="button" aria-label="Mute music" aria-pressed="false"><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path fill="#ffe9b8" d="M3 9v6h4l5 4V5L7 9H3z"/><path d="M15.5 9.2c1.1 1 1.1 4.6 0 5.6M18 6.8c2 2 2 8.4 0 10.4" stroke="#ffe9b8" stroke-width="1.7" fill="none" stroke-linecap="round"/></svg></button>
@@ -547,7 +559,7 @@
       </div>
       <div class="jcpanel" id="pauseMenu" style="display:none">
         <h2>PAUSED &#8212; LOADOUT</h2>
-        <div class="sub">Tap a character to swap fighters, or a sprinkle type to make it your throw. Switching happens here, never mid-fight.</div>
+        <div class="sub">Tap a character to swap fighters, or a sprinkle type to make it your throw. Run a type dry mid-fight and THROW auto-switches to the next type you still have.</div>
         <div id="loadoutChars"></div>
         <div id="loadoutRows"></div>
         <div id="loadoutInfo"></div>
@@ -3160,6 +3172,23 @@
         shadowDraws.push({ tag: tag || "", x: cx, y: cy, cx: cx, cy: cy, footY: y, rx: rx, ry: ry, w: rx * 2, h: ry * 2, centerAlpha: 0.35, rimAlpha: 0 });
         fillSoftShadow(cx, cy, rx, ry);
       }
+      // Floating seller nametags sit on a small dark plaque so
+      // the name reads clearly against the bright town art —
+      // the same dark plum as the HUD chips, with gold text
+      // and rim while the player is close enough to shop.
+      function drawNameTag12(text, cx, baseY, near) {
+        ctx.save();
+        ctx.font = "bold 8px Verdana"; ctx.textAlign = "center";
+        var w = ctx.measureText(text).width;
+        var pw = w + 10, ph = 13, px = cx - pw / 2, py = baseY - 10;
+        ctx.beginPath();
+        if (ctx.roundRect) ctx.roundRect(px, py, pw, ph, 4); else ctx.rect(px, py, pw, ph);
+        ctx.fillStyle = "rgba(16,8,26,.78)"; ctx.fill();
+        ctx.lineWidth = 1; ctx.strokeStyle = near ? "#ffd23f" : "rgba(255,255,255,.45)"; ctx.stroke();
+        ctx.fillStyle = near ? "#ffd23f" : "#ffffff";
+        ctx.fillText(text, cx, baseY);
+        ctx.restore();
+      }
 
       // ---------- actor drawing: by frame (restored) ----------
       // Actors draw BY FRAME, as in the known-good generations
@@ -3626,9 +3655,7 @@
         drawShadow(snap.x, snap.y, 52, "snap");
         drawSprite(IMG.snap, snap.x, snap.y, 52, snap.faceAng);
         if (G && G.state === "square") {
-          ctx.fillStyle = nearSeller12 && nearSeller12.id === "snap" ? "#ffd23f" : "#ffffff";
-          ctx.font = "bold 8px Verdana"; ctx.textAlign = "center";
-          ctx.fillText("Sgt. Snap", snap.x, snap.y - 58);
+          drawNameTag12("Sgt. Snap", snap.x, snap.y - 58, !!(nearSeller12 && nearSeller12.id === "snap"));
         }
         // While he has something for the player, Snap gets a
         // real quest bubble — white speech bubble, red disc,
@@ -4299,7 +4326,7 @@
       // it. Snap's post at the town hall door was already
       // clear (95+ from the nearest lamp) and stays.
       var SELLERS12 = [
-        { id: "pepper", nm: "Peppermint Guy", img: "npcPmm",     x: 540, y: 420 },
+        { id: "pepper", nm: "Candyman",       img: "npcPmm",     x: 540, y: 420 },
         { id: "baker",  nm: "Baker",          img: "npcBakerm",  x: 660, y: 420 },
         { id: "farmer", nm: "Farmer",         img: "npcFarmerm", x: 520, y: 520 },
         { id: "snap",   nm: "Sgt. Snap",      img: "snap",       x: 600, y: 306 }
@@ -5458,12 +5485,45 @@
           el = document.getElementById("btnCookie"); if (el) el.style.display = G.btns.cookie ? "" : "none";
         }
       }
+      // Auto-switch flash: brief name tag over the THROW button when
+      // doThrow rolls over to a new sprinkle type (see #throwFlash).
+      var throwFlashTimer12 = null;
+      function flashThrowType12(nm) {
+        var el = document.getElementById("throwFlash");
+        if (!el) return;
+        el.textContent = nm.toUpperCase();
+        el.classList.remove("show");
+        void el.offsetWidth; // restart the fade if a switch lands mid-flash
+        el.classList.add("show");
+        if (throwFlashTimer12) clearTimeout(throwFlashTimer12);
+        throwFlashTimer12 = setTimeout(function () { el.classList.remove("show"); }, 900);
+      }
       function doThrow() {
         if (!G || G.state !== "play") return;
         if (G.btns && !G.btns.throw) return; // THROW is Snap's gift in the intro
         if (swingAnim && swingAnim.t < 0.3) return;
+        if (G.ammo[G.curType] <= 0) {
+          // SPRINKLE AUTO-SWITCH: the active type is dry, so roll to
+          // the next type that still has ammo — cycling through the
+          // types in their standard order (SPRINKLES12 key order:
+          // classic, pop, sour, crystal), wrapping around. The switch
+          // sticks exactly like a manual loadout switch (G.curType is
+          // the live state the square snapshot persists), the badge
+          // updates via the syncCounts() at the end of this throw,
+          // and the new type's name flashes over the THROW button.
+          // Only when EVERY type is empty does THROW stay dead.
+          var order12 = Object.keys(SPRINKLES12);
+          var start12 = order12.indexOf(G.curType);
+          var next12 = null;
+          for (var ai = 1; ai <= order12.length; ai++) {
+            var cand12 = order12[(start12 + ai) % order12.length];
+            if (G.ammo[cand12] > 0) { next12 = cand12; break; }
+          }
+          if (!next12) return;
+          G.curType = next12;
+          flashThrowType12(SPRINKLES12[next12].nm);
+        }
         var def = SPRINKLES12[G.curType];
-        if (G.ammo[G.curType] <= 0) return;
         var t = nearestFoe12(315);
         var hx = player.x + Math.cos(player.face) * 14, hy = player.y - 20 + Math.sin(player.face) * 6;
         var vx, vy;
@@ -5567,7 +5627,7 @@
         if ((G.shields || 0) <= 0 || G.shieldT > 0) return;
         G.shields--; G.shieldT = 10;
         burst(player.x, player.y - 16, "#ff9ecf", 10);
-        showToast12("GINGERBREAD SHIELD UP \u2014 10 seconds, nothing can hurt you!");
+        showToast12("GINGERBREAD BITE \u2014 10 seconds, nothing can hurt you!");
         syncCounts();
         if (G.state === "square") persistRun12("square");
       }
@@ -6393,9 +6453,7 @@
       function drawSeller12(s) {
         drawShadow(s.x, s.y, 52, "seller-" + s.id);
         drawSprite(IMG[s.img], s.x, s.y, 52, Math.PI / 2);
-        ctx.fillStyle = nearSeller12 === s ? "#ffd23f" : "#ffffff";
-        ctx.font = "bold 8px Verdana"; ctx.textAlign = "center";
-        ctx.fillText(s.nm, s.x, s.y - 58);
+        drawNameTag12(s.nm, s.x, s.y - 58, nearSeller12 === s);
         // A pending story beat outranks the shop invitation:
         // the "!" quest bubble replaces the item bubble until
         // the player has talked to this seller.
@@ -6405,7 +6463,7 @@
       // ---------- seller speech bubbles (square phase) ----------
       // Each seller floats a small white speech bubble with a tail over
       // their head, holding the icon of their shop's arcade button:
-      // Snap = fist, Peppermint Guy = sprinkles, Farmer = gummy bear
+      // Snap = fist, Candyman = sprinkles, Farmer = gummy bear
       // head, Baker = cookie. The pictograms are white, so each sits on
       // a disc in its button's own colour to stay readable inside the
       // white bubble - the same pairing as the buttons themselves. The
@@ -6555,10 +6613,12 @@
       // The small PAUSE button in the top corner (outside the combat
       // cluster) freezes the world — frame() skips update() while
       // paused12, so no foe moves, no damage lands, no timer runs — and
-      // opens the loadout over the dimmed scene. The loadout is the ONLY
-      // place sprinkle type can be switched: the old TYPE button is gone
-      // from the cluster and type never changes mid-fight (a dry THROW
-      // on an empty type simply does not fire). Pausing touches no
+      // opens the loadout over the dimmed scene. The loadout is where
+      // sprinkle type is switched BY HAND: the old TYPE button is gone
+      // from the cluster. Mid-fight the only switch is automatic — a
+      // THROW pressed on a dry type rolls to the next stocked type
+      // (see doThrow); with every type empty, THROW does not fire.
+      // Pausing touches no
       // persisted state, so a reload while paused restores the same
       // night-start / square run snapshot as any other reload.
       var paused12 = false;
@@ -6634,7 +6694,7 @@
             var s = SPRINKLES12[k];
             // no night lock anywhere: a type is selectable exactly
             // when the player owns ammo for it; with none it reads
-            // as buyable at the Peppermint Guy
+            // as buyable at Candyman
             var owned = G.ammo[k] > 0;
             var d = document.createElement("div");
             d.className = "shoprow loadrow" + (owned ? "" : " locked") + (G.curType === k ? " active" : "");
@@ -6642,7 +6702,7 @@
             var inf = document.createElement("div"); inf.className = "inf";
             var nm = document.createElement("div"); nm.className = "nm"; nm.textContent = s.nm + (G.curType === k ? " \u2014 ACTIVE" : ""); inf.appendChild(nm);
             var ds = document.createElement("div"); ds.className = "ds";
-            ds.textContent = owned ? ("Sprinkles carried: " + G.ammo[k] + (s.spdWord ? " \u00b7 " + s.spdWord + " throw" : "")) : "None carried \u2014 the Peppermint Guy sells them in the square";
+            ds.textContent = owned ? ("Sprinkles carried: " + G.ammo[k] + (s.spdWord ? " \u00b7 " + s.spdWord + " throw" : "")) : "None carried \u2014 Candyman sells them in the square";
             inf.appendChild(ds); d.appendChild(inf);
             if (owned) d.onclick = function () { G.curType = k; if (G.state === "square") persistRun12("square"); renderLoadout(); };
             wrap.appendChild(d);
@@ -6658,11 +6718,11 @@
           var b = document.createElement("div"); b.className = "ds"; b.textContent = dsTx; inf.appendChild(b);
           d.appendChild(inf); info.appendChild(d);
         }
-        infoRow("Sprinkle Damage", "Tier " + G.sprinkleTier + " of 3 \u00b7 +" + (G.sprinkleTier * 50) + "% damage \u00b7 Peppermint Guy, in the square");
+        infoRow("Sprinkle Damage", "Tier " + G.sprinkleTier + " of 3 \u00b7 +" + (G.sprinkleTier * 50) + "% damage \u00b7 Candyman, in the square");
         infoRow("Gummy Grenades", G.gummies + " carried \u00b7 Grenade Tier " + (G.grenadeTier - 1) + " of 3 \u00b7 +" + ((G.grenadeTier - 1) * 50) + "% damage");
         infoRow("Punch Training", "Tier " + G.snapTier + " of 3 \u00b7 +" + (G.snapTier * 50) + "% punch damage \u00b7 Sgt. Snap, in the square");
         infoRow("Cookies", G.cookies + " carried \u00b7 heals " + cookieHeal() + " hearts \u00b7 " + (G.megas || 0) + " Mega (full heal)");
-        infoRow("Gingerbread Shields", (G.shields || 0) + " carried \u00b7 10 seconds of no damage, teddies can't latch \u00b7 Baker, in the square", "icon-candy");
+        infoRow("Gingerbread Bite", (G.shields || 0) + " carried \u00b7 10 seconds of no damage, teddies can't latch \u00b7 Baker, in the square", "icon-bite");
         infoRow("Super Punch", G.superUnlocked ? "Learned \u00b7 the SUPER button is live in fights" : "Not learned \u00b7 clear Night 6, then ask Sgt. Snap");
       }
 
@@ -7003,7 +7063,7 @@
             buy: function () { G.cookies++; } });
           rows.push({ icon: "mega-cookie", nm: "MEGA COOKIE", ds: "A cookie the size of a dinner plate. Eating it FULLY heals you (" + (G.megas || 0) + " carried)", price: 50, dis: B < 50 || (G.megas || 0) >= 9,
             buy: function () { G.megas = (G.megas || 0) + 1; awardTrophy("bigappetite"); } });
-          rows.push({ icon: "icon-candy", nm: "GINGERBREAD SHIELD", ds: "Unwrap the gingerbread slab for a bubble: NO damage for 10 seconds, and teddies can't latch onto you (" + (G.shields || 0) + " carried)", price: 40, dis: B < 40 || (G.shields || 0) >= 9,
+          rows.push({ icon: "icon-bite", nm: "GINGERBREAD BITE", ds: "Take a bite. Nothing can hurt you for 10 seconds.", price: 40, dis: B < 40 || (G.shields || 0) >= 9,
             buy: function () { G.shields = (G.shields || 0) + 1; } });
           rows.push({ icon: "icon-heart", nm: "HEART", ds: "+1 max health. PERMANENT, every run, forever.", price: 100, dis: B < 100,
             buy: function () { SAVE.mega++; persist(); player.maxHp++; player.hp++; } });
@@ -7335,12 +7395,12 @@
       // in the victory flow instead.
       var STORY_BEATS12 = {
         1:  { who: "THE BAKER",       lines: ["You held the square. But those elves tonight\u2026 they were ours once.", "Something\u2019s rotting the sugar in this town."] },
-        2:  { who: "PEPPERMINT GUY",  lines: ["The fast ones used to deliver my peppermints. Now look at them.", "Whatever\u2019s out there, it\u2019s spreading."] },
+        2:  { who: "CANDYMAN",  lines: ["The fast ones used to deliver my peppermints. Now look at them.", "Whatever\u2019s out there, it\u2019s spreading."] },
         3:  { who: "SGT. SNAP",       lines: ["That big nutcracker was the mayor\u2019s parade piece.", "Took three of \u2019em hiding inside to run it. You did good."] },
         4:  { who: "THE FARMER",      lines: ["Snowmen melting in the square and it ain\u2019t even warm.", "Watch where you step in that melt. It slows you worse than it slows them."] },
         5:  { who: "THE BAKER",       lines: ["That rider\u2019s been circling the farm roads since dusk. Poor beast.", "None of this was the reindeer\u2019s idea."] },
         6:  { who: "SGT. SNAP",       lines: ["That punch I just taught you? Village guard technique, from before.", "We\u2019re all guards now."] },
-        7:  { who: "PEPPERMINT GUY",  lines: ["Teddy bears. Sat still in my shop window for twenty years. Tonight they walked.", "I don\u2019t sell hope, but I\u2019ll sell you sprinkles."] },
+        7:  { who: "CANDYMAN",  lines: ["Teddy bears. Sat still in my shop window for twenty years. Tonight they walked.", "I don\u2019t sell hope, but I\u2019ll sell you sprinkles."] },
         8:  { who: "THE BAKER",       lines: ["That big teddy was stitched for the town tree lighting. Every kid in Sugarpine hugged it once.", "You put it down gentle. Thank you."] },
         9:  { who: "THE FARMER",      lines: ["That bear came down from the north woods starving and wrong.", "Something up north is pushing everything south. Toward us."] },
         10: { who: "SGT. SNAP",       lines: ["Everything they\u2019ve got, they threw it tonight.", "Tomorrow they send their best. Then him. Rest while you can."] },
@@ -7354,7 +7414,7 @@
       // plays exactly once: playStoryBeat12 marks it seen and
       // persists before the first line shows, so death /
       // Continue / reload never replays one.
-      var BEAT_WHO12 = { "THE BAKER": "baker", "PEPPERMINT GUY": "pepper", "THE FARMER": "farmer", "SGT. SNAP": "snap" };
+      var BEAT_WHO12 = { "THE BAKER": "baker", "CANDYMAN": "pepper", "THE FARMER": "farmer", "SGT. SNAP": "snap" };
       function pendingBeat12() {
         if (!G || G.state !== "square") return null;
         var b = STORY_BEATS12[G.night];
