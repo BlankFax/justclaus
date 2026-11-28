@@ -385,13 +385,28 @@
       /* persistent round music mute: top of the frame, left of PAUSE,
          above the title overlay (z 20) so it works on every screen;
          the same state drives the MUSIC row in the pause menu. */
-      #btnMusic { position: absolute; top: calc(6px + env(safe-area-inset-top)); right: calc(88px + env(safe-area-inset-right)); z-index: 25; width: 34px; height: 34px;
+      #btnMusic { position: absolute; top: calc(6px + env(safe-area-inset-top)); right: calc(170px + env(safe-area-inset-right)); z-index: 25; width: 34px; height: 34px;
         border-radius: 50%; background: rgba(16,8,26,.62); border: 2px solid rgba(255,233,184,.75);
         color: #ffe9b8; display: flex; align-items: center; justify-content: center;
         padding: 0; cursor: pointer; touch-action: manipulation; }
       #btnMusic.muted { border-color: rgba(255,154,138,.85); }
-      #readout { max-width: calc(100% - 150px); }
-      @media (max-width: 560px) { #readout { max-width: calc(100% - 140px); } }
+      /* round SFX mute: same chrome as the music button, left of it.
+         Separate state (SAVE.sfxMuted) — muting one never touches
+         the other. */
+      #btnSfx { position: absolute; top: calc(6px + env(safe-area-inset-top)); right: calc(212px + env(safe-area-inset-right)); z-index: 25; width: 34px; height: 34px;
+        border-radius: 50%; background: rgba(16,8,26,.62); border: 2px solid rgba(255,233,184,.75);
+        color: #ffe9b8; display: flex; align-items: center; justify-content: center;
+        padding: 0; cursor: pointer; touch-action: manipulation; }
+      #btnSfx.muted { border-color: rgba(255,154,138,.85); }
+      /* LOADOUT: PAUSE's twin, immediately to its left — same box,
+         same type, so the pair reads as one control set. Opens the
+         loadout panel directly (openPause) in the square or mid-wave. */
+      #btnLoadout { position: absolute; top: calc(6px + env(safe-area-inset-top)); right: calc(80px + env(safe-area-inset-right)); z-index: 15; background: rgba(16,8,26,.55);
+        border: 2px solid rgba(255,233,184,.75); border-radius: 10px; color: #ffe9b8;
+        font-family: Verdana, Geneva, sans-serif; font-size: 10px; font-weight: bold; letter-spacing: 1px;
+        padding: 5px 10px; cursor: pointer; touch-action: manipulation; }
+      #readout { max-width: calc(100% - 258px); }
+      @media (max-width: 560px) { #readout { max-width: calc(100% - 250px); } }
       .shoprow.locked { opacity: .45; }
       .shoprow.active { border-color: #ffd23f; }
       .loadrow { cursor: pointer; }
@@ -492,6 +507,8 @@
       <div id="questHud" style="display:none"></div>
       <div id="dialogue" style="display:none"><div id="dlgName"></div><div id="dlgText"></div><div id="dlgHint">TAP &#9656;</div></div>
       <button id="btnMusic" type="button" aria-label="Mute music" aria-pressed="false"><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path fill="#ffe9b8" d="M3 9v6h4l5 4V5L7 9H3z"/><path d="M15.5 9.2c1.1 1 1.1 4.6 0 5.6M18 6.8c2 2 2 8.4 0 10.4" stroke="#ffe9b8" stroke-width="1.7" fill="none" stroke-linecap="round"/></svg></button>
+      <button id="btnSfx" type="button" aria-label="Mute sound effects" aria-pressed="false"><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path fill="#ffe9b8" d="M12 1.8l1.9 6.1 5.9-3-3 5.9 6.1 1.2-6.1 1.2 3 5.9-5.9-3L12 22.2l-1.9-6.1-5.9 3 3-5.9L1 12l6.1-1.2-3-5.9 5.9 3z"/></svg></button>
+      <button id="btnLoadout" type="button">LOADOUT</button>
       <button id="btnPause" type="button">PAUSE</button>
       <div class="jcpanel" id="codePanel" style="display:none">
         <h2>ENTER CODE</h2>
@@ -507,6 +524,7 @@
         <div id="loadoutRows"></div>
         <div id="loadoutInfo"></div>
         <div class="shoprow" id="musicRow"><div class="inf"><div class="nm">MUSIC</div><div class="ds">Haunted carol house mix — Carol of the Bells · We Wish You a Merry Christmas · Deck the Halls</div></div><button id="btnMusicToggle" type="button">ON</button></div>
+        <div class="shoprow" id="sfxRow"><div class="inf"><div class="nm">SOUND</div><div class="ds">Punches, bells, booms and clicks — its own switch, separate from the music</div></div><button id="btnSfxToggle" type="button">ON</button></div>
         <button class="bigbtn" id="btnResume">RESUME</button>
       </div>
     </div>
@@ -2357,6 +2375,19 @@
       var meleeCooldown = 0;
       var swingAnim = null; // { ang, t } while the cane swing is playing
       var PUNCH_RANGE = 58, PUNCH_AIM_RANGE = 92;
+      // Regular punch connect distance (George's playtest: it was
+      // hitting from too far away): the hit is measured BODY EDGE to
+      // BODY EDGE, not center to center. A foe only connects when its
+      // body edge is within PUNCH_FIST_REACH of the player's body
+      // edge: centerDist - player.r - foe.r <= PUNCH_FIST_REACH, using
+      // each foe's own body radius (bear/bosses connect sooner because
+      // their bulk is bigger; small foes must be properly close).
+      // This replaces the old center-distance gate, which landed at
+      // centerDist <= PUNCH_RANGE (58) + foe.r — a 51-unit gap past
+      // body contact for a normal elf. PUNCH_RANGE itself now only
+      // still serves the crate-break check below; the Super Punch
+      // keeps its own unchanged 78 + foe.r range.
+      var PUNCH_FIST_REACH = 13;
       function melee(isSuper) {
         if (!G || (G.state !== "play" && G.state !== "intro")) return false;
         if (isSuper) {
@@ -2372,13 +2403,16 @@
         var ang = t ? Math.atan2(t.y - player.y, t.x - player.x) : player.face;
         player.face = ang; player.aim = ang;
         swingAnim = { ang: ang, t: 0, sheet: "pl_" + (player.spriteKey || "kidshort") + "Punch" };
+        sfx(isSuper ? "superSwing" : "swing");
         var dmg = isSuper ? 4 : punchMult() * (G.charId === "gbduo" ? 0.625 : 1);
         var kb = isSuper ? 46 : (G.charId === "santa" ? 30 : 14);
         for (var j = 0; j < bears.length; j++) {
           var br = bears[j];
           if (br.dead || br.hidden || (br.dropT && br.dropT > 0)) continue;
           var d = dist(player.x, player.y, br.x, br.y);
-          if (d > range + br.r) continue;
+          // Regular punch: body-edge gate (see PUNCH_FIST_REACH).
+          // Super Punch: unchanged center-distance range.
+          if (isSuper ? (d > range + br.r) : (d - player.r - (br.r || 0) > PUNCH_FIST_REACH)) continue;
           var ea = Math.atan2(br.y - player.y, br.x - player.x);
           var diff = ea - ang;
           while (diff > Math.PI) diff -= Math.PI * 2;
@@ -2467,6 +2501,7 @@
         tb.x = player.x; tb.y = player.y;
         tb.landing = { x: tb.landX, y: tb.landY };
         thrown.push(tb);
+        sfx("gummyLaunch");
         return true;
       }
       // Nearest living enemy to an arbitrary point (the thrown bear's
@@ -2487,6 +2522,7 @@
       // kill / pickup / wave-clear flow as bullet kills.
       function explodeBear(tb) {
         throwCooldown = THROW_CD; // the 1.0s post-explosion cooldown starts now
+        sfx("boom");
         var R = 72 * (G && G.grenadeTier >= 2 ? 1.5 : 1);
         var dmg = 3 * (G ? grenadeMult() : 1);
         booms.push({ x: tb.x, y: tb.y, t: 0, color: tb.burstColor, r: R });
@@ -2511,6 +2547,7 @@
           for (var ci = 0; ci < 3; ci++) {
             var ox = tb.x + (Math.random() * 112 - 56), oy = tb.y + (Math.random() * 80 - 40);
             booms.push({ x: ox, y: oy, t: -0.15 * ci, color: tb.burstColor, r: 44 });
+            sfx("boomSmall");
             for (var cj = 0; cj < bears.length; cj++) {
               var cb = bears[cj];
               if (!cb.dead && !cb.hidden && !(cb.dropT > 0) && dist(ox, oy, cb.x, cb.y) <= 44 + cb.r) {
@@ -3385,6 +3422,7 @@
           var bobY = b.y - Math.abs(Math.sin(b.wob)) * 0.9; // waddle bob
           if (b.fly) bobY -= 24 + Math.sin(elapsed * 6 + b.x) * 4;   // bats ride above their ground point
           if (b.dropT > 0) bobY -= b.dropT * 150;                    // crawlers slide down the tinsel
+          if (b.hopLift) bobY -= b.hopLift;                          // snowman hop bounce (shadow stays on the ground)
           ctx.save();
           ctx.translate(b.x, bobY);
           ctx.rotate(Math.sin(b.wob) * 0.03);
@@ -4178,13 +4216,26 @@
         }
         return out;
       }
+      // Enemy debut nights, derived from the NIGHTS12 wave tables
+      // (bosses count as their base type). A boost card tagged with
+      // `foe` only enters the offer pool once that foe's debut night
+      // has been reached — no counter-cards for enemies the player
+      // hasn't met yet (e.g. Slippery vs teddies, debut Night 7).
+      var FOE_DEBUT12 = {};
+      for (var fdn = 1; fdn < NIGHTS12.length; fdn++) {
+        var fdw = NIGHTS12[fdn].waves;
+        for (var fdi = 0; fdi < fdw.length; fdi++) for (var fdj = 0; fdj < fdw[fdi].length; fdj++) {
+          var fdt = ENEMY_TYPES[fdw[fdi][fdj][0]], fdb2 = (fdt && fdt.base) || fdw[fdi][fdj][0];
+          if (!(fdb2 in FOE_DEBUT12)) FOE_DEBUT12[fdb2] = fdn;
+        }
+      }
       var POOL12 = [
         { id: "heavy",   nm: "Heavy Hands",   ds: "+10% punch damage",              icon: "icon-fist",        max: 3 },
         { id: "rush",    nm: "Sugar Rush",    ds: "+10% move speed",                icon: "icon-speed",       max: 3 },
         { id: "wind",    nm: "Second Wind",   ds: "+1 max health (this run)",       icon: "icon-heart",       max: 3 },
         { id: "pockets", nm: "Deep Pockets",  ds: "+2 gummy pouch size",            icon: "icon-pouch",       max: 2 },
         { id: "sack",    nm: "Sprinkle Sack", ds: "+10 max sprinkles per type",     icon: "icon-sack",        max: 2 },
-        { id: "slip",    nm: "Slippery",      ds: "Teddies let go 0.5s sooner",     icon: "icon-teddy",       max: 2 },
+        { id: "slip",    nm: "Slippery",      ds: "Teddies let go 0.5s sooner",     icon: "icon-teddy",       max: 2, foe: "teddy" },
         { id: "recipe",  nm: "Better Recipe", ds: "Cookies heal +50%",              icon: "icon-cookie-plus", max: 1 },
         { id: "magnet",  nm: "Bell Magnet",   ds: "+50% bell pickup radius",        icon: "icon-magnet",      max: 2 },
         { id: "fast",    nm: "Fast Hands",    ds: "+100% throw speed \u00b7 stacks to 3\u00d7", icon: "icon-stopwatch",   max: 2 }
@@ -4444,7 +4495,7 @@
 
       // ---------- save ----------
       var SAVE_KEY12 = "jc12n_save_v1";
-      var SAVE = { mega: 0, trophies: {}, unlocks: {}, super: false, beaten: 0, totals: { bats: 0, punches: 0 }, musicMuted: false };
+      var SAVE = { mega: 0, trophies: {}, unlocks: {}, super: false, beaten: 0, totals: { bats: 0, punches: 0 }, musicMuted: false, sfxMuted: false };
       try { var s12 = JSON.parse(localStorage.getItem(SAVE_KEY12)); if (s12 && typeof s12 === "object") { for (var sk in s12) SAVE[sk] = s12[sk]; } } catch (e) {}
       function persist() { try { localStorage.setItem(SAVE_KEY12, JSON.stringify(SAVE)); } catch (e) {} }
 
@@ -4463,6 +4514,7 @@
       // (START / CONTINUE / NEW GAME); a saved muted state starts
       // silent.
       SAVE.musicMuted = !!SAVE.musicMuted;
+      SAVE.sfxMuted = !!SAVE.sfxMuted; // SFX has its OWN mute, persisted separately from the music's
       function musFreq(m) { return 440 * Math.pow(2, (m - 69) / 12); }
       function musBuildTrack(name, bpm, melody, span, chords) {
         var onsets = {}, pos = 0, i;
@@ -4506,16 +4558,30 @@
       var MUS_TEMPO_WAVE = 1.22;
       var musTempo = 1, musTempoTarget = 1;
       function musTempoWanted() { return (typeof G !== "undefined" && G && G.state === "play") ? MUS_TEMPO_WAVE : 1; }
-      var musCtx = null, musMaster = null, musNoise = null, musPlayers = [], musTimer = null, musStarted = false, musTrackIdx = 0, musSeq = 0;
+      var musCtx = null, musMaster = null, musBus = null, sfxBus = null, musNoise = null, musPlayers = [], musTimer = null, musStarted = false, musTrackIdx = 0, musSeq = 0;
       var MUS_ICON_ON = '<svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path fill="#ffe9b8" d="M3 9v6h4l5 4V5L7 9H3z"/><path d="M15.5 9.2c1.1 1 1.1 4.6 0 5.6M18 6.8c2 2 2 8.4 0 10.4" stroke="#ffe9b8" stroke-width="1.7" fill="none" stroke-linecap="round"/></svg>';
       var MUS_ICON_OFF = '<svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path fill="#cdbfd8" d="M3 9v6h4l5 4V5L7 9H3z"/><path d="M16 9.5l5 5M21 9.5l-5 5" stroke="#ff9a8a" stroke-width="1.9" fill="none" stroke-linecap="round"/></svg>';
+      var SFX_ICON_ON = '<svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path fill="#ffe9b8" d="M12 1.8l1.9 6.1 5.9-3-3 5.9 6.1 1.2-6.1 1.2 3 5.9-5.9-3L12 22.2l-1.9-6.1-5.9 3 3-5.9L1 12l6.1-1.2-3-5.9 5.9 3z"/></svg>';
+      var SFX_ICON_OFF = '<svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path fill="#cdbfd8" d="M12 1.8l1.9 6.1 5.9-3-3 5.9 6.1 1.2-6.1 1.2 3 5.9-5.9-3L12 22.2l-1.9-6.1-5.9 3 3-5.9L1 12l6.1-1.2-3-5.9 5.9 3z"/><path d="M16 9.5l5 5M21 9.5l-5 5" stroke="#ff9a8a" stroke-width="1.9" fill="none" stroke-linecap="round"/></svg>';
       function musBuildGraph() {
         var AC = window.AudioContext || window.webkitAudioContext;
         if (!AC) return false;
         try { musCtx = new AC(); } catch (e) { return false; }
         var c = musCtx;
         musMaster = c.createGain();
-        musMaster.gain.value = SAVE.musicMuted ? 0 : MUS_MASTER;
+        musMaster.gain.value = MUS_MASTER;
+        // Two sub-buses under the master: music players feed musBus,
+        // the SFX engine feeds sfxBus. Each mute fades ONLY its own
+        // bus, so the two switches are fully independent — and the
+        // context is never suspended for a mute anymore (suspending
+        // it would silence both, which is exactly what the separate
+        // SOUND switch rules out).
+        musBus = c.createGain();
+        musBus.gain.value = SAVE.musicMuted ? 0 : 1;
+        musBus.connect(musMaster);
+        sfxBus = c.createGain();
+        sfxBus.gain.value = SAVE.sfxMuted ? 0 : 1;
+        sfxBus.connect(musMaster);
         var lp = c.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 6200; lp.Q.value = 0.4;
         musMaster.connect(lp); lp.connect(c.destination);
         var dly = c.createDelay(1.0); dly.delayTime.value = 0.375;
@@ -4593,7 +4659,7 @@
         var g = musCtx.createGain();
         g.gain.setValueAtTime(0.0001, startTime);
         g.gain.linearRampToValueAtTime(1, startTime + (fadeIn || MUS_FADE));
-        g.connect(musMaster);
+        g.connect(musBus);
         var p = { track: tr, trackIdx: trackIdx, gain: g, beat: 0, time: startTime, endBeat: MUS_LOOPS * tr.totalBeats, spawned: false, done: false, endTime: 0 };
         musPlayers.push(p);
         return p;
@@ -4613,7 +4679,7 @@
         // "suspended") on screen lock / app switch / interruptions,
         // and the old suspended-only check never revived it — the
         // music played once and stayed silent for the session.
-        if (musCtx && !SAVE.musicMuted && musCtx.state !== "running") { try { musCtx.resume(); } catch (e) {} }
+        if (musCtx && (!SAVE.musicMuted || !SAVE.sfxMuted) && musCtx.state !== "running") { try { musCtx.resume(); } catch (e) {} }
       }
       function musTick() {
         if (!musCtx) return;
@@ -4624,7 +4690,7 @@
         // nudge it back whenever the scheduler notices (the tap and
         // visibility handlers below do the same with a real gesture
         // behind them, which is what iOS actually honors).
-        if (musStarted && !SAVE.musicMuted && musCtx.state !== "running") musResume12();
+        if (musStarted && (!SAVE.musicMuted || !SAVE.sfxMuted) && musCtx.state !== "running") musResume12();
         var ahead = musCtx.currentTime + 0.35, i, p;
         for (i = musPlayers.length - 1; i >= 0; i--) {
           p = musPlayers[i];
@@ -4660,7 +4726,9 @@
         musSpawn(0, musCtx.currentTime + 0.08, 1.2);
         musTimer = setInterval(musTick, 110);
         musTick();
-        if (SAVE.musicMuted) { try { musCtx.suspend(); } catch (e) {} }
+        // No suspend when starting muted: the buses already carry
+        // the saved mute gains, and a suspended context would take
+        // the (possibly unmuted) SFX down with the music.
       }
       function musSyncUI12() {
         var on = !SAVE.musicMuted;
@@ -4673,28 +4741,51 @@
         }
         var tg = document.getElementById("btnMusicToggle");
         if (tg) tg.textContent = on ? "ON" : "OFF";
+        var son = !SAVE.sfxMuted;
+        var sb = document.getElementById("btnSfx");
+        if (sb) {
+          sb.innerHTML = son ? SFX_ICON_ON : SFX_ICON_OFF;
+          sb.classList.toggle("muted", !son);
+          sb.setAttribute("aria-pressed", son ? "false" : "true");
+          sb.setAttribute("aria-label", son ? "Mute sound effects" : "Unmute sound effects");
+        }
+        var stg = document.getElementById("btnSfxToggle");
+        if (stg) stg.textContent = son ? "ON" : "OFF";
       }
       function setMusicMuted12(m) {
         SAVE.musicMuted = !!m;
         persist();
         musSyncUI12();
-        if (!musCtx || !musMaster) return;
-        musSeq++;
-        var seq = musSeq, t = musCtx.currentTime;
-        if (SAVE.musicMuted) {
-          // fade out first, then suspend the clock: no pop, and the
-          // playlist freezes mid-track so unmute resumes right here.
-          musMaster.gain.cancelScheduledValues(t);
-          musMaster.gain.setValueAtTime(musMaster.gain.value, t);
-          musMaster.gain.linearRampToValueAtTime(0, t + 0.25);
-          setTimeout(function () { if (seq === musSeq && SAVE.musicMuted && musCtx) { try { musCtx.suspend(); } catch (e) {} } }, 320);
-        } else {
-          if (musCtx.state !== "running") { try { musCtx.resume(); } catch (e) {} }
-          var t2 = musCtx.currentTime;
-          musMaster.gain.cancelScheduledValues(t2);
-          musMaster.gain.setValueAtTime(musMaster.gain.value, t2);
-          musMaster.gain.linearRampToValueAtTime(MUS_MASTER, t2 + 0.3);
-        }
+        if (!musCtx || !musBus) return;
+        // Fade ONLY the music bus. The context keeps running and the
+        // SFX bus is untouched, so punches and bells stay audible
+        // with the music off (and vice versa). The playlist keeps
+        // advancing silently under the fade; unmute fades it back in
+        // wherever it has reached.
+        if (!SAVE.musicMuted && musCtx.state !== "running") { try { musCtx.resume(); } catch (e) {} }
+        var t = musCtx.currentTime;
+        musBus.gain.cancelScheduledValues(t);
+        musBus.gain.setValueAtTime(musBus.gain.value, t);
+        musBus.gain.linearRampToValueAtTime(SAVE.musicMuted ? 0 : 1, t + 0.25);
+      }
+      function setSfxMuted12(m) {
+        SAVE.sfxMuted = !!m;
+        persist();
+        musSyncUI12();
+        if (!musCtx || !sfxBus) return;
+        if (!SAVE.sfxMuted && musCtx.state !== "running") { try { musCtx.resume(); } catch (e) {} }
+        var t = musCtx.currentTime;
+        sfxBus.gain.cancelScheduledValues(t);
+        sfxBus.gain.setValueAtTime(sfxBus.gain.value, t);
+        sfxBus.gain.linearRampToValueAtTime(SAVE.sfxMuted ? 0 : 1, t + 0.15);
+      }
+      var sfxLastToggleAt = 0;
+      function toggleSfxMuted12() {
+        // Same one-flip-per-tap guard as the music toggle.
+        var now = Date.now();
+        if (now - sfxLastToggleAt < 400) return;
+        sfxLastToggleAt = now;
+        setSfxMuted12(!SAVE.sfxMuted);
       }
       var musLastToggleAt = 0;
       function toggleMusicMuted12() {
@@ -4718,9 +4809,179 @@
       window.addEventListener("touchstart", function () { musResume12(); }, { capture: true, passive: true });
       window.addEventListener("keydown", function () { musResume12(); }, true);
       function musicState12() {
-        return { started: musStarted, muted: !!SAVE.musicMuted, tempo: musTempo, tempoTarget: musTempoTarget, waveTempo: MUS_TEMPO_WAVE, ctxState: musCtx ? musCtx.state : "none",
+        return { started: musStarted, muted: !!SAVE.musicMuted, sfxMuted: !!SAVE.sfxMuted, tempo: musTempo, tempoTarget: musTempoTarget, waveTempo: MUS_TEMPO_WAVE, ctxState: musCtx ? musCtx.state : "none",
           trackIndex: musTrackIdx, trackName: MUS_TRACKS[musTrackIdx].name, players: musPlayers.length,
           tracks: MUS_TRACKS.map(function (tr) { return { name: tr.name, bpm: tr.bpm, beats: tr.totalBeats }; }) };
+      }
+
+      // ---------- sound effects: synthesized, no audio files ----------
+      // Every effect is built live on the SAME context as the music
+      // and routed through sfxBus (under the master, beside musBus),
+      // so it inherits the room (lowpass + delay send) but NOT the
+      // music mute: SAVE.sfxMuted is a separate switch with its own
+      // top button (#btnSfx) and pause-menu SOUND row. Short
+      // chiptune-flavored envelopes, peaks kept under the music.
+      // Spammy effects are throttled per name (sfxGate): a handful
+      // of sprinkles hitting at once, or a scatter of bell piles
+      // magneting in, can never stack into a wall of noise.
+      var sfxLastAt = {};
+      function sfxGate(name, minMs) {
+        var n = performance.now();
+        if (sfxLastAt[name] && n - sfxLastAt[name] < minMs) return false;
+        sfxLastAt[name] = n;
+        return true;
+      }
+      function sfxReady() {
+        if (!musCtx || !sfxBus || SAVE.sfxMuted) return false;
+        if (musCtx.state !== "running") { musResume12(); return false; } // parked by the OS: revive for next time, skip this one
+        return true;
+      }
+      // One oscillator blip: pitch glide f0 -> f1 over dur, fast
+      // attack, exponential decay. delay offsets it in seconds.
+      function sfxTone(type, f0, f1, dur, vol, delay) {
+        var c = musCtx, t = c.currentTime + (delay || 0);
+        var o = c.createOscillator(), g = c.createGain();
+        o.type = type;
+        o.frequency.setValueAtTime(Math.max(20, f0), t);
+        if (f1) o.frequency.exponentialRampToValueAtTime(Math.max(20, f1), t + dur);
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.exponentialRampToValueAtTime(vol, t + 0.008);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+        o.connect(g); g.connect(sfxBus);
+        o.start(t); o.stop(t + dur + 0.05);
+      }
+      // One filtered noise burst off the shared noise buffer.
+      function sfxNoise(ftype, f0, f1, q, dur, vol, delay) {
+        var c = musCtx, t = c.currentTime + (delay || 0);
+        var s = c.createBufferSource(); s.buffer = musNoise; s.loop = true;
+        s.playbackRate.value = 0.9 + Math.random() * 0.2;
+        var f = c.createBiquadFilter(); f.type = ftype; f.Q.value = q;
+        f.frequency.setValueAtTime(Math.max(30, f0), t);
+        if (f1) f.frequency.exponentialRampToValueAtTime(Math.max(30, f1), t + dur);
+        var g = c.createGain();
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.exponentialRampToValueAtTime(vol, t + 0.01);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+        s.connect(f); f.connect(g); g.connect(sfxBus);
+        s.start(t); s.stop(t + dur + 0.05);
+      }
+      function sfx(name) {
+        if (!sfxReady()) return;
+        switch (name) {
+          case "swing": // punch whoosh: breath of noise sweeping down
+            if (!sfxGate(name, 70)) return;
+            sfxNoise("bandpass", 1500, 320, 1.1, 0.13, 0.15, 0);
+            break;
+          case "superSwing": // bigger whoosh + a boom on the end
+            if (!sfxGate(name, 150)) return;
+            sfxNoise("bandpass", 1900, 180, 1.0, 0.24, 0.22, 0);
+            sfxTone("triangle", 230, 55, 0.28, 0.20, 0.02);
+            sfxTone("sine", 160, 42, 0.34, 0.26, 0.07);
+            sfxNoise("lowpass", 420, 90, 0.6, 0.3, 0.18, 0.07);
+            break;
+          case "thock": // punch connect: solid little knock
+            if (!sfxGate(name, 45)) return;
+            sfxTone("square", 195, 68, 0.07, 0.17, 0);
+            sfxNoise("highpass", 2600, 0, 0.7, 0.03, 0.06, 0);
+            break;
+          case "throw": // soft toss: quick rising blip
+            if (!sfxGate(name, 60)) return;
+            sfxTone("sine", 320, 570, 0.09, 0.11, 0);
+            break;
+          case "gummyLaunch": // springy lob
+            if (!sfxGate(name, 100)) return;
+            sfxTone("sine", 240, 660, 0.16, 0.13, 0);
+            sfxTone("sine", 480, 900, 0.1, 0.05, 0.03);
+            break;
+          case "tick": // sprinkle hit: tiny tick/pop
+            if (!sfxGate(name, 50)) return;
+            sfxTone("square", 1250 + Math.random() * 250, 880, 0.035, 0.06, 0);
+            break;
+          case "boom": // gummy explosion: round pop-boom
+            if (!sfxGate(name, 80)) return;
+            sfxTone("sine", 300, 44, 0.38, 0.28, 0);
+            sfxNoise("lowpass", 520, 80, 0.6, 0.3, 0.20, 0);
+            break;
+          case "boomSmall": // cluster mini-gummy pop
+            if (!sfxGate(name, 80)) return;
+            sfxTone("sine", 390, 88, 0.18, 0.15, 0);
+            break;
+          case "die": // enemy death: squash-pop
+            if (!sfxGate(name, 70)) return;
+            sfxTone("square", 430, 72, 0.16, 0.14, 0);
+            sfxNoise("bandpass", 720, 240, 0.8, 0.1, 0.07, 0);
+            break;
+          case "hurt": // player hurt: low thud
+            if (!sfxGate(name, 120)) return;
+            sfxTone("sine", 128, 52, 0.2, 0.24, 0);
+            sfxNoise("lowpass", 300, 90, 0.6, 0.1, 0.1, 0);
+            break;
+          case "bell": // bell pickup: bright music-box ding
+            if (!sfxGate(name, 90)) return;
+            var bd = 1 + (Math.random() * 0.04 - 0.02);
+            sfxTone("sine", 1568 * bd, 0, 0.28, 0.12, 0);
+            sfxTone("sine", 2093 * bd, 0, 0.18, 0.045, 0.015);
+            break;
+          case "pickup": // cookie / ammo pickup: soft pop up
+            if (!sfxGate(name, 80)) return;
+            sfxTone("sine", 660, 990, 0.07, 0.07, 0);
+            break;
+          case "heal": // cookie eat: soft two-note chime up
+            if (!sfxGate(name, 150)) return;
+            sfxTone("sine", 659, 0, 0.18, 0.11, 0);
+            sfxTone("sine", 880, 0, 0.24, 0.11, 0.07);
+            break;
+          case "megaHeal": // mega cookie: full little arpeggio
+            if (!sfxGate(name, 200)) return;
+            sfxTone("sine", 523, 0, 0.2, 0.11, 0);
+            sfxTone("sine", 659, 0, 0.2, 0.11, 0.08);
+            sfxTone("sine", 784, 0, 0.2, 0.11, 0.16);
+            sfxTone("sine", 1047, 0, 0.32, 0.12, 0.24);
+            break;
+          case "crate": // wood crack
+            if (!sfxGate(name, 80)) return;
+            sfxNoise("bandpass", 950, 260, 0.7, 0.12, 0.22, 0);
+            sfxTone("square", 150, 58, 0.09, 0.12, 0);
+            break;
+          case "squeak": // teddy latch: soft toy squeak, up then down
+            if (!sfxGate(name, 150)) return;
+            sfxTone("sine", 790, 1180, 0.08, 0.11, 0);
+            sfxTone("sine", 1120, 720, 0.09, 0.10, 0.07);
+            break;
+          case "ui": // menu / shop tap click
+            if (!sfxGate(name, 40)) return;
+            sfxTone("square", 740, 620, 0.045, 0.06, 0);
+            break;
+          case "buy": // register-ish cha-ching: two bright dings up
+            if (!sfxGate(name, 120)) return;
+            sfxTone("sine", 1047, 0, 0.14, 0.11, 0);
+            sfxTone("sine", 1319, 0, 0.16, 0.11, 0.06);
+            sfxTone("sine", 1568, 0, 0.26, 0.10, 0.12);
+            break;
+          case "denied": // dull buzz
+            if (!sfxGate(name, 150)) return;
+            sfxTone("square", 148, 118, 0.17, 0.11, 0);
+            break;
+          case "alarm": // wave incoming: short two-note sting
+            if (!sfxGate(name, 300)) return;
+            sfxTone("square", 880, 0, 0.09, 0.11, 0);
+            sfxTone("square", 622, 0, 0.13, 0.11, 0.11);
+            break;
+          case "jingle": // night clear: music-box arpeggio up
+            if (!sfxGate(name, 500)) return;
+            sfxTone("sine", 784, 0, 0.3, 0.12, 0);
+            sfxTone("sine", 988, 0, 0.3, 0.12, 0.09);
+            sfxTone("sine", 1175, 0, 0.3, 0.12, 0.18);
+            sfxTone("sine", 1568, 0, 0.45, 0.13, 0.27);
+            break;
+          case "death": // player death sting: slow minor descent
+            if (!sfxGate(name, 500)) return;
+            sfxTone("triangle", 392, 0, 0.26, 0.15, 0);
+            sfxTone("triangle", 311, 0, 0.26, 0.15, 0.17);
+            sfxTone("triangle", 262, 0, 0.26, 0.15, 0.34);
+            sfxTone("triangle", 196, 0, 0.55, 0.16, 0.51);
+            break;
+        }
       }
 
       // ---------- run persistence (survive a page reload) ----------
@@ -4939,6 +5200,7 @@
       function breakCrate12(c) {
         if (!c || c.opened) return;
         c.opened = true;
+        sfx("crate");
         if (c.quest) {
           // intro quest crate: always a cookie for Sgt. Snap, flagged
           // so the pickup drives the quest counter / COOKIE unlock
@@ -5064,6 +5326,7 @@
       // ---------- enemies-incoming warning + last-foe beacon ----------
       var lastBeaconDraw12 = null;
       function showWaveBanner12() {
+        sfx("alarm");
         showBanner12("\u26a0 ENEMIES INCOMING \u26a0", 3.3);
         bannerEl.classList.add("incoming");
       }
@@ -5190,6 +5453,7 @@
         // Sour Dust 0.85, Peppermint Crystal 1.3).
         var sp = 210 * (1 + (G.picks.fast || 0)) * (def.spd || 1);
         shots12.push({ kind: "sprinkle", type: G.curType, x: hx, y: hy, vx: vx * sp, vy: vy * sp, t: 0, hitSet: [], sprinkles: makeHandful12(G.curType), spin: Math.random() * Math.PI * 2, spinDir: Math.random() < 0.5 ? -1 : 1 });
+        sfx("throw");
         syncCounts();
       }
       function doCookie() {
@@ -5197,6 +5461,7 @@
         if (G.btns && !G.btns.cookie) return; // COOKIE appears with the first gathered cookie
         if (G.cookies <= 0 || player.hp >= player.maxHp) return;
         G.cookies--; player.hp = Math.min(player.maxHp, player.hp + cookieHeal());
+        sfx("heal");
         syncCounts();
         if (G.state === "square") persistRun12("square");
       }
@@ -5204,12 +5469,15 @@
         if (!G || (G.state !== "play" && G.state !== "square" && G.state !== "intro")) return;
         if ((G.megas || 0) <= 0 || player.hp >= player.maxHp) return;
         G.megas--; player.hp = player.maxHp; // a Mega Cookie is a full heal, nothing less
+        sfx("megaHeal");
         showToast12("MEGA COOKIE \u2014 FULLY HEALED!");
         syncCounts();
         if (G.state === "square") persistRun12("square");
       }
       function damageFoe(b, dmg, src, kbx, kby) {
         if (b.dead) return;
+        if (src === "punch") sfx("thock"); // connect knock (the Super's boom rides its swing)
+        else if (src === "sprinkle") sfx("tick");
         b.hp -= dmg; b.hitFlash = 0.15;
         if (kbx || kby) {
           if (!b.boss) { b.x += kbx; b.y += kby; collideCircle(b); }
@@ -5230,6 +5498,7 @@
       function killFoe(b, src) {
         if (b.dead) return;
         b.dead = true; b.flop = 0; b.deadT = 0;
+        sfx("die");
         stats.kills += 1;
         burst(b.x, b.y - 4, "#ffffff", b.boss ? 20 : 9);
         if (b.type === "batw" || b.type === "bath") { SAVE.totals.bats++; if (SAVE.totals.bats >= 100) awardTrophy("pestcontrol"); persist(); }
@@ -5278,6 +5547,7 @@
         if (!G || (G.state !== "play" && G.state !== "intro") || dmg <= 0) return;
         if (G.shieldT > 0) { G.shieldFlash = 0.3; burst(player.x, player.y - 14, "#ff9ecf", 5); return; } // the bubble eats the hit
         player.hp -= dmg;
+        sfx("hurt");
         if (G.nt) { G.nt.dmgTaken += dmg; if (isCharge) G.nt.chargeHit = true; }
         player.hurtFlash = 0.25;
         burst(player.x, player.y - 6, "#ff5040", 6);
@@ -5336,6 +5606,7 @@
           entryT: t.fly ? 3 : 0,
           vx: 0, vy: 0, slowT: 0, hitCd: 0, slashT: 0, slashDur: 0.28, slashHitDone: false, dartX: 0, dartY: 0, dartT: 0, phaseT: 0, dartPause: true, dropT: t.crawler ? 0.65 : 0,
           lobT: rnd12(1, 2), slamT: 3, slamGo: 0, summonStage: 0, spawnT2: 4,
+          hopT: 0, hopPhase: "rest", hops: 0, shotsLeft: 0, hopLift: 0, hopDirX: 0, hopDirY: 1,
           seed: Math.random() * 10, stuckT: 0, pxLast: x, pyLast: y, wp: null,
           path: null, pathI: 0, pathTx: 0, pathTy: 0, forceT: 0, pressT: 0, routing: false
         };
@@ -5440,6 +5711,20 @@
         } else waveBreak12 = 1.2;
       }
 
+      // EVIL SNOWMAN rework constants (George, Nov 27): short range,
+      // slow short HOPS instead of gliding, stop-to-throw, slow fire,
+      // max 3 shots per volley, at least 3 hops between volleys, and
+      // no camping behind buildings (throws only with line of sight;
+      // hops route out from behind cover toward the player).
+      // OLD behavior: glide speed 23, closed to 190 / backed off under
+      // 130, and lobbed a snowball every 2.6s from ANY distance.
+      var SNOW_RANGE12 = 95;     // engage/throw range (was: approach 190, throws unlimited)
+      var SNOW_MIN12 = 52;       // closer than this it hops AWAY, not in
+      var SNOW_LOB_CD12 = 3.6;   // seconds between snowballs in a volley (was 2.6)
+      var SNOW_VOLLEY12 = 3;     // max shots before it must move again
+      var SNOW_HOPS12 = 3;       // min hops between volleys
+      var SNOW_HOP_SPD12 = 40, SNOW_HOP_T12 = 0.26, SNOW_REST_T12 = 0.55; // burst+pause ~ 13 u/s average (was 23 glide), ~10u per hop
+
       // ---------- foe AI (the reference build's behaviors on this engine's collision) ----------
       function chaseMove12(e, dt, tx, ty, spd) {
         var dx = tx - e.x, dy = ty - e.y, m = Math.sqrt(dx * dx + dy * dy) || 1;
@@ -5517,16 +5802,71 @@
           if (e.mode === "chase") stuckBackstop12(e, dt, spd, dP);
           return;
         }
-        if (e.ranged) { // snowman: keeps its distance and lobs snowballs
-          e.lobT -= dt;
-          if (dP > 190) { var sst = steerTarget12(e, player.x, player.y); chaseMove12(e, dt, sst[0], sst[1], spd); }
-          else if (dP < 130) { var bx2 = e.x - player.x, by2 = e.y - player.y, bm = Math.sqrt(bx2 * bx2 + by2 * by2) || 1;
-            e.x += bx2 / bm * spd * dt; e.y += by2 / bm * spd * dt; e.faceAng = Math.atan2(player.y - e.y, player.x - e.x); e.moving = true; }
-          else e.faceAng = Math.atan2(player.y - e.y, player.x - e.x);
-          if (e.lobT <= 0) { e.lobT = 2.6;
-            shots12.push({ kind: "snowball", sx: e.x, sy: e.y - e.size * 0.7, x: e.x, y: e.y - e.size * 0.7, tx: player.x, ty: player.y, t: 0, dur: 1.05 }); }
+        if (e.ranged) { // EVIL SNOWMAN: hop -> STOP -> volley (<=3) -> hop (>=3) -> ...
+          var losSnow = !segBlocked12(e.x, e.y, player.x, player.y, e.r + 2);
+          if (e.mode !== "hop" && e.mode !== "shoot") { e.mode = "hop"; e.hopPhase = "rest"; e.hopT = rnd12(0.1, 0.45); e.hops = 0; e.shotsLeft = 0; e.hopLift = 0; }
+          var hopSpdNow = 0;
+          if (e.mode === "shoot") {
+            // planted at a full stop, facing the player; it can only
+            // be here with range + line of sight, and the volley ends
+            // the moment either is lost — it never throws from behind
+            // a building or from across the map.
+            e.faceAng = Math.atan2(player.y - e.y, player.x - e.x);
+            e.hopLift = 0;
+            if (!losSnow || dP > SNOW_RANGE12 + 15 || e.shotsLeft <= 0) {
+              e.mode = "hop"; e.hopPhase = "rest"; e.hopT = 0.4; e.hops = 0; e.shotsLeft = 0;
+            } else {
+              e.lobT -= dt;
+              if (e.lobT <= 0) {
+                shots12.push({ kind: "snowball", sx: e.x, sy: e.y - e.size * 0.7, x: e.x, y: e.y - e.size * 0.7, tx: player.x, ty: player.y, t: 0, dur: 1.05 });
+                e.shotsLeft--;
+                if (e.shotsLeft <= 0) { e.mode = "hop"; e.hopPhase = "rest"; e.hopT = 0.4; e.hops = 0; }
+                else e.lobT = SNOW_LOB_CD12;
+              }
+            }
+          } else { // hop mode: short burst, pause, hop again
+            e.hopT -= dt;
+            if (e.hopPhase === "burst") {
+              var hsSnow = SNOW_HOP_SPD12 * (e.slowT > 0 ? 0.6 : 1);
+              hopSpdNow = hsSnow;
+              e.x += e.hopDirX * hsSnow * dt; e.y += e.hopDirY * hsSnow * dt;
+              e.moving = true;
+              var hopProg = 1 - Math.max(0, e.hopT) / SNOW_HOP_T12;
+              e.hopLift = Math.sin(Math.min(1, hopProg) * Math.PI) * 7; // little vertical bounce mid-hop
+              if (e.hopT <= 0) { e.hops++; e.hopPhase = "rest"; e.hopT = SNOW_REST_T12; e.hopLift = 0; }
+            } else {
+              e.hopLift = 0;
+              e.faceAng = Math.atan2(player.y - e.y, player.x - e.x);
+              if (e.hopT <= 0) {
+                if (e.hops >= SNOW_HOPS12 && dP <= SNOW_RANGE12 && losSnow) {
+                  // settled in the open with a clear shot: STOP, then throw
+                  e.mode = "shoot"; e.shotsLeft = SNOW_VOLLEY12; e.lobT = 0.5;
+                } else {
+                  // next hop: toward the player (routing out from
+                  // behind buildings) when far or sightless, away
+                  // when crowded, around the player when already in
+                  // range with a view — never a shuffle in place
+                  // behind cover.
+                  var stx, sty;
+                  if (!losSnow || dP > SNOW_RANGE12) { stx = player.x; sty = player.y; }
+                  else if (dP < SNOW_MIN12) { stx = e.x + (e.x - player.x); sty = e.y + (e.y - player.y); }
+                  else {
+                    var saSnow = Math.atan2(e.y - player.y, e.x - player.x) + (e.seed % 2 < 1 ? 0.85 : -0.85);
+                    stx = clamp(player.x + Math.cos(saSnow) * dP, BOUNDS.x0 + 16, BOUNDS.x1 - 16);
+                    sty = clamp(player.y + Math.sin(saSnow) * dP, BOUNDS.y0 + 16, BOUNDS.y1 - 16);
+                  }
+                  var hst = steerTarget12(e, stx, sty);
+                  var hdx = hst[0] - e.x, hdy = hst[1] - e.y, hmSnow = Math.sqrt(hdx * hdx + hdy * hdy);
+                  if (hmSnow < 1) { hdx = player.x - e.x; hdy = player.y - e.y; hmSnow = Math.sqrt(hdx * hdx + hdy * hdy) || 1; }
+                  e.hopDirX = hdx / hmSnow; e.hopDirY = hdy / hmSnow;
+                  e.faceAng = Math.atan2(e.hopDirY, e.hopDirX);
+                  e.hopPhase = "burst"; e.hopT = SNOW_HOP_T12;
+                }
+              }
+            }
+          }
           collideCircle(e);
-          stuckBackstop12(e, dt, (dP > 190 || dP < 130) ? spd : 0, dP);
+          stuckBackstop12(e, dt, hopSpdNow, dP);
           return;
         }
         if (e.fly) { // bats: swoop attackers, ignore buildings
@@ -5712,6 +6052,7 @@
             } else {
               e.dead = true; e.flop = 1; e.deadT = 1; // vanishes into the latch (no drops)
               G.latches.push({ t: latchTime(), side: G.latches.length });
+              sfx("squeak");
               if (G.nt) G.nt.latched = true;
               burst(player.x, player.y - 8, "#caa27a", 5);
             }
@@ -5800,10 +6141,10 @@
             var dm = dist(player.x, player.y, d.x, d.y);
             if (d.t > 0.4 && dm < magnetR12()) { d.x += (player.x - d.x) * 7 * dt; d.y += (player.y - d.y) * 7 * dt; }
             if (d.t > 0.4 && dm < 17) {
-              if (d.kind === "bell") { G.bells += d.v; if (G.bells >= 1000) awardTrophy("bellbaron"); }
-              else if (d.kind === "cookie") { G.cookies = Math.min(9, G.cookies + 1); if (d.quest) introCookieGot12(); }
-              else if (d.kind === "gummyammo") G.gummies = Math.min(G.gummyMax, G.gummies + d.v);
-              else if (d.kind === "sprinkleammo") { var tk12 = (d.type && G.ammo[d.type] !== undefined) ? d.type : G.curType; G.ammo[tk12] = Math.min(G.ammoMax, G.ammo[tk12] + d.v); }
+              if (d.kind === "bell") { G.bells += d.v; if (G.bells >= 1000) awardTrophy("bellbaron"); sfx("bell"); }
+              else if (d.kind === "cookie") { G.cookies = Math.min(9, G.cookies + 1); if (d.quest) introCookieGot12(); sfx("pickup"); }
+              else if (d.kind === "gummyammo") { G.gummies = Math.min(G.gummyMax, G.gummies + d.v); sfx("pickup"); }
+              else if (d.kind === "sprinkleammo") { var tk12 = (d.type && G.ammo[d.type] !== undefined) ? d.type : G.curType; G.ammo[tk12] = Math.min(G.ammoMax, G.ammo[tk12] + d.v); sfx("pickup"); }
               syncCounts();
               drops12.splice(i, 1);
               continue;
@@ -5829,7 +6170,7 @@
           if (G.latches.length && G.dotAcc >= 1) {
             G.dotAcc -= 1;
             if (G.shieldT > 0) { G.shieldFlash = 0.3; } // latched before the bubble went up: its ticks are eaten too
-            else { player.hp -= 1; player.hurtFlash = 0.2; if (G.nt) G.nt.dmgTaken += 1; }
+            else { player.hp -= 1; player.hurtFlash = 0.2; if (G.nt) G.nt.dmgTaken += 1; sfx("hurt"); }
           }
           G.latches = G.latches.filter(function (L) {
             if (L.t <= 0) { burst(player.x + (L.side ? 9 : -9), player.y - 4, "#ffffff", 6); return false; }
@@ -6373,10 +6714,12 @@
         }
       }
       function die12() {
+        sfx("death");
         G.state = "dead"; G.deaths++;
         showMsg12("You died. Christmas is over.", "Tap to continue");
       }
       function nightClear() {
+        sfx("jingle");
         var n = G.night, nt = G.nt;
         if (n === 1) awardTrophy("firstnight");
         if (n === 6) awardTrophy("halfway");
@@ -6625,8 +6968,9 @@
             b.textContent = r.price < 0 ? "\u2014" : (r.price === 0 ? "FREE" : "\u{1F514} " + r.price);
             b.disabled = r.dis;
             b.onclick = function () {
-              if (r.price > 0) { if (G.bells < r.price) return; G.bells -= r.price; }
+              if (r.price > 0) { if (G.bells < r.price) { sfx("denied"); return; } G.bells -= r.price; }
               r.buy();
+              sfx("buy");
               G.sellersUsed[s.id] = 1;
               if (Object.keys(G.sellersUsed).length >= 4) awardTrophy("fullsquare");
               syncCounts(); renderShop();
@@ -6839,6 +7183,7 @@
           var p = POOL12[i], c = G.picks[p.id] || 0;
           if (c >= p.max) continue;
           if (excludeGummy && p.id === "pockets") continue;
+          if (p.foe && FOE_DEBUT12[p.foe] && G.night < FOE_DEBUT12[p.foe]) continue; // enemy-specific card: that foe hasn't debuted yet
           if (p.id === "heavy" && 0.10 * (c + 1) > 0.301) continue; // Heavy Hands keeps its own +30% card cap; Snap training no longer counts against it
           avail.push(p);
         }
@@ -6969,6 +7314,7 @@
       bindBtn12("btnMega", function () { doMegaCookie(); });
       bindBtn12("btnShield", function () { doShield(); });
       bindBtn12("btnPause", function () { openPause(); });
+      bindBtn12("btnLoadout", function () { openPause(); }); // direct path to the loadout panel, square or mid-wave
       bindBtn12("btnSuper", function () { melee(true); });
       bindBtn12("btnShop", function () {
         if (!G || !nearSeller12 || dlg12) return;
@@ -7013,8 +7359,26 @@
         }
         var mt = document.getElementById("btnMusicToggle");
         if (mt) mt.onclick = function () { toggleMusicMuted12(); };
+        var sb = document.getElementById("btnSfx");
+        if (sb) {
+          sb.addEventListener("click", function (e) { e.stopPropagation(); toggleSfxMuted12(); });
+          sb.addEventListener("touchstart", function (e) { e.stopPropagation(); }, { passive: true });
+        }
+        var st = document.getElementById("btnSfxToggle");
+        if (st) st.onclick = function () { toggleSfxMuted12(); };
         musSyncUI12();
       })();
+      // UI tap click for menus and panels: any button / card / cell
+      // tap outside the combat cluster gets the little click. The
+      // mute toggles are excluded (their feedback is the state
+      // change itself) and shop buy buttons are excluded (they play
+      // buy / denied instead). Combat buttons have their own sounds.
+      document.addEventListener("pointerdown", function (e) {
+        var t = e.target;
+        if (!t || !t.closest) return;
+        if (t.closest("#btnCluster, #healBtns, #shieldBtns, #shopRows, #btnMusic, #btnSfx, #btnMusicToggle, #btnSfxToggle")) return;
+        if (t.closest("button, .upcard, .charcell, .loadrow, #dialogue")) sfx("ui");
+      }, true);
       document.getElementById("titleScr").addEventListener("click", function (e) {
         if (!jcTitleLoadDone) return; // assets still loading: the bar is up, taps wait
         if (e.target && e.target.closest && e.target.closest("#titleMenu")) return;
@@ -7070,6 +7434,10 @@
         pickChar: function (id) { document.getElementById("charselect").style.display = "none"; clearRun12(); G = newRun(id); snapshot(); startNight(1); },
         startNight: startNight, startWave: startWave12, spawnFoe: spawnFoe12,
         melee: melee, doThrow: doThrow, doCookie: doCookie, throwBear: throwBear,
+        snowmanSpec: { range: SNOW_RANGE12, minDist: SNOW_MIN12, lobCd: SNOW_LOB_CD12, volley: SNOW_VOLLEY12, hopsBetween: SNOW_HOPS12, hopSpd: SNOW_HOP_SPD12, hopT: SNOW_HOP_T12, restT: SNOW_REST_T12 },
+        foeDebut: FOE_DEBUT12, showBoostCards: showBoostCards12,
+        cardOffers: function () { var o = []; var cs = document.querySelectorAll("#cardRow .upcard"); for (var i = 0; i < cs.length; i++) { var nm = cs[i].querySelector(".nm"); o.push(nm ? nm.textContent : ""); } return o; },
+        punchFistReach: PUNCH_FIST_REACH, punchOldCenterRange: PUNCH_RANGE,
         damageFoe: damageFoe, killFoe: killFoe, hurtPlayer: hurtPlayer,
         nightClear: nightClear, enterSquare: enterSquare, die: die12, victory: victory12,
         advanceFromMsg: advanceFromMsg, showCharSelect: showCharSelect, showTrophies: showTrophies,
@@ -7093,6 +7461,7 @@
         btns: function () { return G && G.btns ? { cookie: !!G.btns.cookie, throw: !!G.btns.throw, gummy: !!G.btns.gummy } : null; },
         heartsHud: function () { var el = document.getElementById("heartsHud"); return el ? { html: el.innerHTML, low: el.classList.contains("low") } : null; },
         musicState: musicState12, startMusic: startMusic12, setMusicMuted: setMusicMuted12, toggleMusicMuted: toggleMusicMuted12,
+        sfx: sfx, setSfxMuted: setSfxMuted12, toggleSfxMuted: toggleSfxMuted12,
         get paused() { return paused12; },
         aliveFoes: jcAliveFoes, punchMult: punchMult, sprinkleMult: sprinkleMult, grenadeMult: grenadeMult,
         incoming: function () { return { banner: bannerEl.textContent, show: bannerEl.classList.contains("show"), incoming: bannerEl.classList.contains("incoming"), edges: null, waveBreak: waveBreak12, spawnT: spawnT12 }; },
