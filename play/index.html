@@ -458,6 +458,38 @@
       .jcpanel .card .nm { font-size: 11px; font-weight: bold; margin-top: 3px; line-height: 1.25; }
       .jcpanel .card .ds { font-size: 9px; opacity: .85; margin-top: 2px; line-height: 1.3; }
       .jcpanel .card .req { font-size: 9px; color: #ffd23f; margin-top: 2px; line-height: 1.3; }
+      /* difficulty select cards: same panel/card chrome as the
+         fighter grid, a touch wider for the one-line description,
+         gold ring on the current default (COLD), and the small
+         EASY / NORMAL / EXPERT label under the big name */
+      #diffGrid .card { width: 118px; padding: 12px 8px 10px; }
+      #diffGrid .card.sel { border-color: #ffd23f; background: rgba(255,210,63,.13); }
+      #diffGrid .card .tag { font-size: 9px; font-weight: bold; letter-spacing: 2px; color: #ffd76e; margin-top: 2px; line-height: 1.3; }
+      #diffRow .nm .dtag { font-size: 9px; font-weight: bold; letter-spacing: 2px; color: #ffd76e; margin-left: 6px; }
+      /* FONT MATCH: the character select and difficulty select
+         screens speak in the game's own face — Press Start 2P, the
+         HUD / dialogue / banner font — for every line of text on
+         them (titles, sub-lines, fighter names, descriptions,
+         locked/requirement text, difficulty names, the
+         EASY/NORMAL/EXPERT tags, and the panels' buttons). Press
+         Start 2P runs much wider than Verdana, so sizes drop and
+         line-heights open up; the fighter cards widen (150px, two
+         per row on a phone) so names stay on one line and the
+         6-8 word descriptions wrap inside the card instead of
+         spilling out of it. Scoped to these two panels only: the
+         shop, trophies, code and pause/loadout panels keep their
+         Verdana on purpose. */
+      #charselect, #diffselect { font-family: "Press Start 2P", monospace; }
+      #charselect h2, #diffselect h2 { font-size: 14px; letter-spacing: 0; line-height: 1.5; }
+      #charselect .sub, #diffselect .sub { font-size: 8px; line-height: 1.8; }
+      #charselect .card { width: 150px; padding: 10px 8px 8px; }
+      #charselect .card .nm { font-size: 9px; line-height: 1.5; }
+      #charselect .card .ds { font-size: 7px; line-height: 1.7; }
+      #charselect .card .req { font-size: 7px; line-height: 1.7; }
+      #charselect .bigbtn { font-family: "Press Start 2P", monospace; font-size: 11px; }
+      #diffGrid .card .nm { font-size: 10px; line-height: 1.5; }
+      #diffGrid .card .tag { font-size: 7px; letter-spacing: 1px; }
+      #diffGrid .card .ds { font-size: 7px; line-height: 1.7; }
       .bigbtn { margin-top: 14px; background: #8c1919; border: 3px solid #fff; border-radius: 24px; color: #fff;
         font-family: Verdana, Geneva, sans-serif; font-size: 14px; font-weight: bold; padding: 10px 26px; cursor: pointer; }
       .shoprow { display: flex; align-items: center; gap: 8px; background: #1b2140; border: 2px solid #3c4678;
@@ -566,6 +598,48 @@
          shield (or one is running, badge = seconds left). The row
          above ends at 88+56=144px, so COOKIE starts at 152px. */
       #shieldBtns { position: absolute; top: calc(152px + env(safe-area-inset-top)); right: calc(9px + env(safe-area-inset-right)); z-index: 14; display: flex; }
+      /* COOKIE grows past the shared 56px heal-button class: 64px
+         box, the white cookie pictogram scaled up with it (76%,
+         in line with MEGA's 78% / BITE's 84% instead of its old
+         66%), and a slightly larger count badge so the number
+         stays readable at the new size. The row stays anchored at
+         top:152px, so the stack position is unchanged — the extra
+         8px grows downward into empty frame, the 8px gap to the
+         Bite/Mega row above (ends 144px) is untouched. */
+      #shieldBtns #btnCookie { width: 64px; height: 64px; background-size: 76%; }
+      #shieldBtns #btnCookie small { min-width: 24px; height: 24px; border-radius: 12px; font-size: 12px; line-height: 20px; padding: 0 6px; }
+      /* first-appearance light-up: a button that has just been
+         ADDED to the cluster pulses bright for 5 seconds from
+         the moment it first appears, then goes back to being a
+         normal button — pressed or not, the glow does not
+         linger, so a new player cannot miss the new thing they
+         were handed */
+      @keyframes jcBtnNew {
+        0%, 100% { filter: brightness(1.45); box-shadow: 0 0 0 3px #ffffff, 0 0 20px 7px rgba(255,210,63,.95), inset 0 -7px 0 rgba(0,0,0,.26), inset 0 5px 7px rgba(255,255,255,.38); }
+        50% { filter: brightness(1.12); box-shadow: 0 0 0 5px #ffd23f, 0 0 32px 13px rgba(255,210,63,.7), inset 0 -7px 0 rgba(0,0,0,.26), inset 0 5px 7px rgba(255,255,255,.38); }
+      }
+      .jc-newbtn { animation: jcBtnNew .7s ease-in-out infinite; }
+      @media (prefers-reduced-motion: reduce) {
+        .jc-newbtn { animation: none; box-shadow: 0 0 0 3px #ffd23f, 0 0 16px 5px rgba(255,210,63,.85), inset 0 -7px 0 rgba(0,0,0,.26), inset 0 5px 7px rgba(255,255,255,.38); }
+      }
+      /* first-drop movement hint: a soft pulsing ring + label over
+         the thumbstick zone, fresh runs only, until the player
+         actually moves (or talks to Snap). Desktop swaps the drag
+         wording for the keyboard wording. */
+      #moveHint { position: absolute; left: 30px; bottom: 104px; z-index: 15; display: flex; flex-direction: column; align-items: center; gap: 9px; pointer-events: none; text-align: center; }
+      #moveHint .mh-ring { width: 74px; height: 74px; border-radius: 50%; border: 3px solid rgba(255,233,184,.95); box-sizing: border-box; animation: jcMhPulse 1.4s ease-out infinite; }
+      @keyframes jcMhPulse {
+        0% { transform: scale(.92); box-shadow: 0 0 0 0 rgba(255,210,63,.55); opacity: 1; }
+        70% { transform: scale(1.05); box-shadow: 0 0 0 20px rgba(255,210,63,0); opacity: .85; }
+        100% { transform: scale(1.05); box-shadow: 0 0 0 0 rgba(255,210,63,0); opacity: .85; }
+      }
+      #moveHint .mh-txt { font-size: 10px; font-weight: bold; letter-spacing: .06em; color: #ffe9b8; text-shadow: 1px 1px 0 rgba(0,0,0,.9); line-height: 1.6; max-width: 150px; }
+      #moveHint .mh-wasd { display: none; }
+      @media (pointer: fine) {
+        #moveHint .mh-wasd { display: block; }
+        #moveHint .mh-drag { display: none; }
+      }
+      @media (prefers-reduced-motion: reduce) { #moveHint .mh-ring { animation: none; } }
       #btnShield { background-color: #c2185b; background-size: 84%; background-image: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAABgCAYAAADimHc4AAABcUlEQVR42u3by5KCMBAFUNP//8/MxsVstFRIP6hz9uhNd0KggMcDAAAAAAAAAAAAgLtYE0Iex3F8Nai1lgYUFH5iM9YvhcgY1BXFz8z8a43WmULsGNTVha/M+8n/Radi7Sx+17zRZVC7i3/l/xxPZXvA1Us8q/iZWT/9/aieXRXF75Q1KgdWVfxOWaNqYNXF75I1Oi3xu94MnmrAmQCvju3WnB05Pz02ps+g6bkj+xp/QkMy723ibjPqbL7snOvum2gH727KQnlqhdlfe/q1AjquADRAAyhswKS3ClyGsucUtGMVtH9FpGDMMXlwO/Jl54yMov3/nQn7y45xl62AqRt6Vu7YGeTVsd2asiNnyVsR3wTo0oTqnDF5+d7hdBSVYasb1SFrVM+UqiZ0yXrq7egrg2U+g8jKm3IZmnnNPO0af+spaD1N2rw75vWFzKa8l30hU8k3YoMbMeVeZMTzgG+L6YESAAAAAAAAAAAAABX+ANtv9F/4RW50AAAAAElFTkSuQmCC"); }
       #btnShield.active { border-color: #ffd9ec; box-shadow: 0 0 0 2px #ffd9ec, 0 0 16px 4px rgba(255,120,180,.7), inset 0 -7px 0 rgba(0,0,0,.26), inset 0 5px 7px rgba(255,255,255,.38); }
       /* phone cluster anchor is 20px + safe-area (PUNCH top edge at
@@ -671,6 +745,60 @@
       .statusblock .super { font-weight: bold; color: #ff9a8a; }
       .statusblock .super.on { color: #aef2b0; }
       .statusblock .hp { color: #ff5a6e; font-weight: bold; letter-spacing: 1px; }
+      /* ===== short-landscape phones (landscape, height <= 500px) =====
+         A phone on its side has desktop WIDTH but a short HEIGHT,
+         so the desktop HUD rules apply while the vertical budget
+         is only ~390px: the top-anchored right stack (hearts at
+         46, BITE/MEGA at 88, COOKIE at 152) and the bottom-
+         anchored combat cluster (~208px tall) collide mid-edge,
+         and the vw-sized readout sprawls across the top, running
+         under the corner buttons. This block is a SPACING pass,
+         not a shrink — button and heart sizes stay exactly as
+         they are; only the geometry is redistributed:
+         - the readout takes fixed small text and a capped width
+           that stops well short of the top-right button row;
+         - BITE/MEGA and COOKIE leave the top-right stack and
+           dock as one short column just LEFT of the combat
+           cluster, bottom-aligned with it, so the right side
+           reads as a single grouped control block;
+         - the cluster's gaps tighten 14 -> 10 and its bottom
+           anchor matches the column's;
+         - the quest banner re-bases on the cluster's new anchor,
+           and the vw-sized wave banner is pinned to a fixed size
+           lower in the frame, clear of the readout panel.
+         Portrait and tablet landscape (height > 500px) never
+         match this query and keep their existing layout. */
+      @media (orientation: landscape) and (max-height: 500px) {
+        /* readout: fixed small text, capped width. The top-right
+           buttons' leftmost edge (SFX) sits 246px off the right
+           edge, so the panel also caps at 100% - 262px. */
+        #hudPanel { max-width: min(400px, calc(100% - 262px)); padding: 4px 7px; }
+        #hudPanel #readout { font-size: 11px; line-height: 1.55; }
+        #hudPanel #ammoHud { font-size: 11px; line-height: 1.55; margin-top: 2px; padding-top: 2px; }
+        /* hearts: same size, same slot — nothing stacks under
+           them anymore, so the top-right reads clean */
+        #heartsHud { top: calc(44px + env(safe-area-inset-top)); }
+        /* BITE/MEGA + COOKIE column, left of the cluster. The
+           cluster's leftmost point is PUNCH's left edge, 154px
+           off the right edge (10 anchor + 74 row margin + 70
+           button); the column anchors at 164px, a 10px gap.
+           COOKIE bottom-aligns with the cluster's anchor; the
+           BITE/MEGA row rides 8px above COOKIE's top edge. */
+        #shieldBtns { top: auto; bottom: calc(16px + env(safe-area-inset-bottom)); right: calc(164px + env(safe-area-inset-right)); }
+        #healBtns { top: auto; bottom: calc(88px + env(safe-area-inset-bottom)); right: calc(164px + env(safe-area-inset-right)); }
+        /* cluster: same buttons, same arrangement — gaps tighten
+           and the bottom anchor matches the column beside it */
+        #btnCluster { bottom: calc(16px + env(safe-area-inset-bottom)); gap: 10px; }
+        #btnCluster .btnRow { gap: 10px; }
+        /* quest banner re-based: PUNCH's top edge now sits at
+           86px off the bottom (16 anchor + 70 button), so the
+           banner rides 8px above it, as before */
+        #questHud { bottom: calc(94px + env(safe-area-inset-bottom)); }
+        /* wave banner: fixed size, dropped below the readout
+           panel's band so it can't sprawl across the top */
+        #banner { font-size: 13px; top: 23%; }
+        #banner.incoming { font-size: 17px; }
+      }
     </style>
   
     <style id="pwa-size-fix">html{height:100%}body{position:fixed;inset:0;width:100%;height:100%;overflow:hidden}.frame{position:fixed;inset:0;width:100%;height:100%}</style>
@@ -681,6 +809,7 @@
       <div class="scan"></div>
       <div class="vig"></div>
       <div id="ghostStick" aria-hidden="true"><div class="ghost-base"></div><div class="ghost-knob"></div></div>
+      <div id="moveHint" style="display:none"><div class="mh-ring"></div><div class="mh-txt"><span class="mh-drag">DRAG HERE TO MOVE</span><span class="mh-wasd">WASD / ARROW KEYS TO MOVE</span></div></div>
       <div id="hudPanel"><div id="readout">…</div><div id="ammoHud"></div></div>
       <div id="banner">PLAZA CLEAR</div>
       <div id="boom">BOOM!</div>
@@ -742,6 +871,11 @@
         <div class="grid" id="charGrid"></div>
         <button class="bigbtn" id="btnTrophies">TROPHIES</button>
       </div>
+      <div class="jcpanel" id="diffselect" style="display:none">
+        <h2>HOW COLD?</h2>
+        <div class="sub">Pick your winter. You can change it later from the pause menu.</div>
+        <div class="grid" id="diffGrid"></div>
+      </div>
       <div class="jcpanel" id="trophies" style="display:none">
         <h2>TROPHIES</h2>
         <div class="sub" id="trophyCount"></div>
@@ -781,6 +915,7 @@
         <div id="loadoutInfo"></div>
         <div class="shoprow" id="musicRow"><div class="inf"><div class="nm">MUSIC</div><div class="ds">Haunted carol house mix — Carol of the Bells · We Wish You a Merry Christmas · Deck the Halls</div></div><button id="btnMusicToggle" type="button">ON</button></div>
         <div class="shoprow" id="sfxRow"><div class="inf"><div class="nm">SOUND</div><div class="ds">Punches, bells, booms and clicks — its own switch, separate from the music</div></div><button id="btnSfxToggle" type="button">ON</button></div>
+        <div class="shoprow" id="diffRow"><div class="inf"><div class="nm">DIFFICULTY<span class="dtag" id="diffCurTag">COLD · NORMAL</span></div><div class="ds" id="diffCurDs">The standard twelve nights.</div></div><button id="btnDiffCycle" type="button">CHANGE</button></div>
         <button class="bigbtn" id="btnResume">RESUME</button>
       </div>
     </div>
@@ -1418,9 +1553,13 @@
         addDress("lamp", 536, 660, 9, false); addDress("lamp", 536, 1060, 9, false);
         addDress("lamp", 664, 860, 9, false); addDress("lamp", 664, 1300, 9, false); // y1300, not 1260: the E-South lane (y1230-1266) crosses the street here, its verge starts below the lane
         addDress("signpost", 520, 1442, 9, false);
-        // STORES: barrels + crates at apron edges
-        addDress("barrel", 712, 958, 8, false); addDress("crate", 726, 962, 8, false);
-        addDress("crate", 868, 722, 8, false); addDress("barrel", 854, 724, 8, false); // tucked to the inn's base line at the apron's north edge, clear of the east exit trail (y735-770)
+        // STORES dressing crates + barrels: REMOVED (George) — no
+        // static decorative crates or barrels anywhere in town.
+        // The only crates in the world are the functional ones:
+        // the intro quest crates and the nightly supply crates
+        // (crates12, spawned/despawned by their own systems). The
+        // apron spots these props sat on are open, walkable ground
+        // now — their PROP_BLOCKERS entries went with them.
         // SE HEDGE BAND: REMOVED (George) — no hedge rows above
         // the bottom lane any more; the band is open grass.
         // Yard-divider fence run (2 segments)
@@ -2308,6 +2447,9 @@
         };
       }
       canvas.addEventListener("mousedown", function (e) {
+        // desktop parity for tap-to-interact: a left click on a
+        // square NPC's bubble/nametag interacts instead of firing
+        if (e.button === 0) { var gp = toGame(e); if (tryTapInteract12(gp.x / ZOOM + cam.x, gp.y / ZOOM + cam.y)) { e.preventDefault(); return; } }
         if (e.button === 2) { throwBear(); }   // right click throws a gummy
         else { mouseDown = true; mouseSince = nowS(); mouseReleaseAt = 0; }
         e.preventDefault();
@@ -2399,6 +2541,12 @@
           var onBtn = touchOnButton(t);
           if (onBtn) continue; // MELEE handles its own tap; no stick, no ghost
           var p = toGame(t);
+          // TAP-TO-INTERACT: a touch that lands on a square NPC's
+          // speech bubble or nametag talks/shops with them instead
+          // of anchoring the movement stick — the tap is consumed
+          // here, so it can never also start a move-drag. A touch
+          // that starts anywhere else still becomes the stick.
+          if (tryTapInteract12(p.x / ZOOM + cam.x, p.y / ZOOM + cam.y)) continue;
           sticks[t.identifier] = { id: t.identifier, sx: p.x, sy: p.y, x: p.x, y: p.y };
         }
         syncMoveTouch();
@@ -2818,6 +2966,8 @@
       var PUNCH_FIST_REACH = 24;
       function melee(isSuper) {
         if (!G || (G.state !== "play" && G.state !== "intro")) return false;
+        if (G.btns && !G.btns.punch) return false; // before Snap's grant there is no PUNCH: every punch input does nothing
+        btnPressed12(isSuper ? "super" : "punch");
         if (isSuper) {
           if (!G.superUnlocked || G.superCd > 0) return false;
           G.superCd = 5;
@@ -2894,6 +3044,7 @@
       function throwBear() {
         if (!G || G.state !== "play") return false;
         if (G.btns && !G.btns.gummy) return false; // GRENADE unlocks on the Night 1 card
+        btnPressed12("gummy");
         if (thrown.length >= 2) return false; // up to two live gummies (12N pouch rule)
         if (throwCooldown > 0) return false; // post-explosion cooldown
         if (G.gummies <= 0) return false;
@@ -3591,15 +3742,26 @@
         shadowDraws.push({ tag: tag || "", x: cx, y: cy, cx: cx, cy: cy, footY: y, rx: rx, ry: ry, w: rx * 2, h: ry * 2, centerAlpha: 0.35, rimAlpha: 0 });
         fillSoftShadow(cx, cy, rx, ry);
       }
+      // TAP-TO-INTERACT hit regions, in world coords: every
+      // frame, the draw pass records the on-screen rect of each
+      // of the four square NPCs' floating speech bubble and
+      // nametag plaque (padded generously — fingers are fat) so
+      // a canvas tap that lands on one can run that character's
+      // interaction (see tryTapInteract12). Reset at the top of
+      // every draw(), so a region exists only while its visual
+      // was actually painted on the last frame.
+      var tapHits12 = [];
+      function noteTapHit12(id, x0, y0, x1, y1) { tapHits12.push({ id: id, x0: x0, y0: y0, x1: x1, y1: y1 }); }
       // Floating seller nametags sit on a small dark plaque so
       // the name reads clearly against the bright town art —
       // the same dark plum as the HUD chips, with gold text
       // and rim while the player is close enough to shop.
-      function drawNameTag12(text, cx, baseY, near) {
+      function drawNameTag12(text, cx, baseY, near, id) {
         ctx.save();
         ctx.font = "bold 8px Verdana"; ctx.textAlign = "center";
         var w = ctx.measureText(text).width;
         var pw = w + 10, ph = 13, px = cx - pw / 2, py = baseY - 10;
+        if (id) noteTapHit12(id, px - 10, py - 10, px + pw + 10, py + ph + 10);
         ctx.beginPath();
         if (ctx.roundRect) ctx.roundRect(px, py, pw, ph, 4); else ctx.rect(px, py, pw, ph);
         ctx.fillStyle = "rgba(16,8,26,.78)"; ctx.fill();
@@ -4075,7 +4237,7 @@
         drawShadow(snap.x, snap.y, 52, "snap");
         drawSprite(IMG.snap, snap.x, snap.y, 52, snap.faceAng);
         if (G && G.state === "square") {
-          drawNameTag12("Sgt. Snap", snap.x, snap.y - 58, !!(nearSeller12 && nearSeller12.id === "snap"));
+          drawNameTag12("Sgt. Snap", snap.x, snap.y - 58, !!(nearSeller12 && nearSeller12.id === "snap"), "snap");
         }
         // While he has something for the player, Snap gets a
         // real quest bubble — white speech bubble, red disc,
@@ -4083,7 +4245,7 @@
         // gold diamond marker (gone entirely). Otherwise, in
         // the square, his seller bubble floats as usual
         // (affordability-gated like the other sellers').
-        if (snapHasQuest12()) drawQuestBubble12(snap.x, snap.y);
+        if (snapHasQuest12()) drawQuestBubble12(snap.x, snap.y, "snap");
         else if (G && G.state === "square") drawBubble12(snap.x, snap.y, "snap");
       }
 
@@ -4416,6 +4578,7 @@
         ctx.fillStyle = "#17101f";
         ctx.fillRect(0, 0, canvas.width, canvas.height);
         shadowDraws.length = 0;
+        tapHits12.length = 0;
         arcDraws.length = 0;
         buildingDraws.length = 0;
         propDraws.length = 0;
@@ -4995,7 +5158,7 @@
 
       // ---------- save ----------
       var SAVE_KEY12 = "jc12n_save_v1";
-      var SAVE = { mega: 0, trophies: {}, unlocks: {}, super: false, beaten: 0, totals: { bats: 0, punches: 0 }, musicMuted: false, sfxMuted: false };
+      var SAVE = { mega: 0, trophies: {}, unlocks: {}, super: false, standingOrder: false, beaten: 0, totals: { bats: 0, punches: 0 }, musicMuted: false, sfxMuted: false };
       try { var s12 = JSON.parse(localStorage.getItem(SAVE_KEY12)); if (s12 && typeof s12 === "object") { for (var sk in s12) SAVE[sk] = s12[sk]; } } catch (e) {}
       __tlStepDone("save"); // title-bar accounting: the permanent-save restore above is a named share of total load (the step is registered in __tlInit only when a save exists)
       function persist() { try { localStorage.setItem(SAVE_KEY12, JSON.stringify(SAVE)); } catch (e) {} }
@@ -5507,6 +5670,92 @@
       var PASSWORDS12 = { TINSEL: 2, JINGLE: 3, HOLLY: 4, COMET: 5, FROSTY: 6, GINGER: 7, TEDDY: 8, POLAR: 9, MERRY: 10, RUSH: 11, CLAUS: 12 };
       var PASSWORD_FOR_NIGHT12 = {}; for (var pwi in PASSWORDS12) PASSWORD_FOR_NIGHT12[PASSWORDS12[pwi]] = pwi;
       var pendingJump12 = null; // target night of an accepted code, consumed by the char-select pick
+      // ---------- difficulty: CHILL / COLD / FROZEN ----------
+      // Picked on the select screen right after character select
+      // (new games and password jumps alike) and changeable mid-run
+      // from the pause menu's DIFFICULTY row. COLD is the game
+      // exactly as tuned — every multiplier 1.0. The choice lives
+      // on the run (G.difficulty) and rides the run record (both
+      // the record field and the snapshot), so CONTINUE resumes it
+      // without re-asking and RESTART DAY keeps it. A mid-run
+      // switch applies to foes spawned after the change:
+      // spawnFoe12 reads the CURRENT difficulty, so living foes
+      // keep the HP / speed they spawned with. Economy, prices,
+      // drops, trophies and unlocks never scale.
+      var DIFFS12 = {
+        chill:  { id: "chill",  nm: "CHILL",  tag: "EASY",   ds: "Softer nights. Fewer of them, slower, squishier.", hp: 0.5, count: 0.85, speed: 0.92 },
+        cold:   { id: "cold",   nm: "COLD",   tag: "NORMAL", ds: "The standard twelve nights.", hp: 1, count: 1, speed: 1 },
+        frozen: { id: "frozen", nm: "FROZEN", tag: "EXPERT", ds: "More of them. Faster. Tougher. Good luck.", hp: 1.5, count: 1.2, speed: 1.08 }
+      };
+      var DIFF_ORDER12 = ["chill", "cold", "frozen"];
+      var pendingDiff12 = null; // difficulty picked for the run being started, consumed when the run is created
+      var pendingChar12 = null; // fighter picked on char select, consumed once the difficulty is picked
+      function diffOf12() { return DIFFS12[(G && G.difficulty) || pendingDiff12 || "cold"] || DIFFS12.cold; }
+      // Wave-count scaling for one [type, count] wave-table entry:
+      // boss slots never scale (exactly 1 per scripted slot,
+      // always); other counts scale and round, never below 1, so a
+      // wave's scripted composition always shows up.
+      function diffCount12(type, n) {
+        var t = ENEMY_TYPES[type];
+        if (t && t.boss) return n;
+        var m = diffOf12().count;
+        if (m === 1) return n;
+        return Math.max(1, Math.round(n * m));
+      }
+      function diffSyncUI12() {
+        var d = diffOf12();
+        var b = document.getElementById("btnDiffCycle");
+        if (b) b.textContent = "CHANGE"; // the headline shows the current difficulty; the button is the cycle control
+        var tg = document.getElementById("diffCurTag");
+        if (tg) tg.textContent = d.nm + " · " + d.tag; // headline carries name + label together: DIFFICULTY [COLD · NORMAL]
+        var ds = document.getElementById("diffCurDs");
+        if (ds) ds.textContent = d.ds + " Applies to foes from the next spawn on.";
+      }
+      function setDifficulty12(id, silent) {
+        if (!DIFFS12[id]) return;
+        pendingDiff12 = id;
+        if (G) {
+          G.difficulty = id;
+          if (G.snapshot) G.snapshot.difficulty = id;
+          if (G.state === "square") persistRun12("square");
+          else if (G.state === "play" || G.state === "intro") persistRun12("night");
+        }
+        diffSyncUI12();
+        if (!silent) showToast12("DIFFICULTY — " + DIFFS12[id].nm + " (" + DIFFS12[id].tag + ")");
+      }
+      function showDiffSelect() {
+        var grid = document.getElementById("diffGrid");
+        if (!grid) return;
+        grid.innerHTML = "";
+        var cur = pendingDiff12 || "cold"; // COLD is the default highlight
+        for (var i = 0; i < DIFF_ORDER12.length; i++) {
+          (function (d) {
+            var el = document.createElement("div");
+            el.className = "card" + (d.id === cur ? " sel" : "");
+            el.setAttribute("data-diff", d.id);
+            var nm = document.createElement("div"); nm.className = "nm"; nm.textContent = d.nm; el.appendChild(nm);
+            var tg = document.createElement("div"); tg.className = "tag"; tg.textContent = d.tag; el.appendChild(tg);
+            var ds = document.createElement("div"); ds.className = "ds"; ds.textContent = d.ds; el.appendChild(ds);
+            el.onclick = function () {
+              setDifficulty12(d.id, true);
+              document.getElementById("diffselect").style.display = "none";
+              beginPickedRun12();
+            };
+            grid.appendChild(el);
+          })(DIFFS12[DIFF_ORDER12[i]]);
+        }
+        document.getElementById("diffselect").style.display = "flex";
+      }
+      // The run start that used to happen right on the character
+      // pick, deferred until the difficulty is picked: a password
+      // jump starts its kitted run, a fresh pick opens Snap's
+      // intro quest. newRun stamps G.difficulty from pendingDiff12.
+      function beginPickedRun12() {
+        var id = pendingChar12; pendingChar12 = null;
+        if (!id) return;
+        if (pendingJump12) { var jn12 = pendingJump12; pendingJump12 = null; startPasswordRun12(id, jn12); }
+        else { clearRun12(); tutArmMove12 = true; G = newRun(id); startIntro(); } // a fresh run opens with Snap's quest, not the waves — and arms the one-time drop-in movement hint
+      }
       var pendingCardsPw12 = "", pendingCardsNote12 = ""; // one-shot lines for the next card screen
       function codeNight12(code) {
         if (typeof code !== "string") return null;
@@ -5556,7 +5805,8 @@
         G.held = { cookie: true, mega: false, bite: false };
         G.sprinkleTier = tier; G.grenadeTier = 1 + tier; G.snapTier = tier;
         G.picks = {}; G.sellersUsed = {};
-        G.btns = { cookie: true, throw: true, gummy: N >= 2 };
+        G.btns = { punch: true, cookie: true, throw: true, gummy: N >= 2 };
+        G.btnSeen = { punch: true, cookie: true, throw: true, gummy: true, mega: true, bite: true, super: true }; // a code jump's kit is not new: no light-up cascade
         G.superUnlocked = !!SAVE.super || N >= 7; // run-level only: SAVE.super is never granted by a jump
         G.introPending = false; G.intro = null; // Snap's quest + sprinkle grant count as done
         G.storySeen = {}; for (var sn = 1; sn < N; sn++) G.storySeen[sn] = 1;
@@ -5579,6 +5829,7 @@
           return false;
         }
         pendingJump12 = night;
+        pendingDiff12 = null; pendingChar12 = null; // password starts pick a fresh difficulty too, COLD by default
         document.getElementById("codePanel").style.display = "none";
         document.getElementById("titleScr").style.display = "none";
         startMusic12();
@@ -5590,23 +5841,25 @@
         try {
           var snap;
           if (phase === "square") {
-            snap = { night: G.night, maxHp: player.maxHp, bells: G.bells, cookies: G.cookies, megas: G.megas || 0, shields: G.shields || 0,
+            snap = { night: G.night, difficulty: G.difficulty || "cold", maxHp: player.maxHp, bells: G.bells, cookies: G.cookies, megas: G.megas || 0, shields: G.shields || 0,
               ammo: { classic: G.ammo.classic, pop: G.ammo.pop, sour: G.ammo.sour, crystal: G.ammo.crystal }, ammoMax: G.ammoMax,
               gummies: G.gummies, gummyMax: G.gummyMax, picks: {}, sprinkleTier: G.sprinkleTier,
               grenadeTier: G.grenadeTier, snapTier: G.snapTier, sellersUsed: {}, curType: G.curType,
-              btns: G.btns ? { cookie: !!G.btns.cookie, throw: !!G.btns.throw, gummy: !!G.btns.gummy } : { cookie: true, throw: true, gummy: true },
+              btns: G.btns ? { cookie: !!G.btns.cookie, throw: !!G.btns.throw, gummy: !!G.btns.gummy, punch: G.btns.punch !== false } : { cookie: true, throw: true, gummy: true, punch: true },
+              btnSeen: {},
               ownTypes: {}, held: {},
               introPending: false, storySeen: {} };
             if (G.storySeen) for (var ks in G.storySeen) snap.storySeen[ks] = G.storySeen[ks];
             for (var k in G.picks) snap.picks[k] = G.picks[k];
             for (var k2 in G.sellersUsed) snap.sellersUsed[k2] = G.sellersUsed[k2];
             if (G.ownTypes) for (var ok3 in G.ownTypes) if (G.ownTypes[ok3]) snap.ownTypes[ok3] = 1;
+            if (G.btnSeen) for (var bk3 in G.btnSeen) if (G.btnSeen[bk3]) snap.btnSeen[bk3] = 1;
             if (G.held) for (var hk3 in G.held) snap.held[hk3] = G.held[hk3] ? 1 : 0;
           } else {
             if (!G.snapshot) return;
             snap = JSON.parse(JSON.stringify(G.snapshot));
           }
-          pendingRun12 = { phase: phase, charId: G.charId, hp: player.hp, deaths: G.deaths || 0, runTime: G.runTime || 0, snap: snap };
+          pendingRun12 = { phase: phase, charId: G.charId, difficulty: snap.difficulty || G.difficulty || "cold", hp: player.hp, deaths: G.deaths || 0, runTime: G.runTime || 0, snap: snap };
           localStorage.setItem(RUN_KEY12, JSON.stringify(pendingRun12));
         } catch (e) {}
       }
@@ -5624,6 +5877,7 @@
         var r = pendingRun12;
         if (!r || !r.snap) { showCharSelect(); return; }
         G = newRun(r.charId);
+        G.difficulty = r.difficulty || (r.snap && r.snap.difficulty) || "cold"; pendingDiff12 = G.difficulty; // CONTINUE resumes the saved difficulty, no re-ask
         G.snapshot = r.snap;
         restoreSnapshot();
         G.deaths = r.deaths || 0; G.runTime = r.runTime || 0;
@@ -5788,12 +6042,12 @@
           gummies: 8, gummyMax: 8,
           picks: {}, sprinkleTier: 0, grenadeTier: 1, snapTier: 0,
           superUnlocked: !!SAVE.super, superCd: 0,
-          btns: { cookie: true, throw: true, gummy: true },
-          introPending: false, intro: null, storySeen: {},
+          btns: { punch: true, cookie: true, throw: true, gummy: true },
+          introPending: false, intro: null, storySeen: {}, difficulty: pendingDiff12 || "cold",
           sellersUsed: {}, snapshot: null, nt: null,
           latches: [], dotAcc: 0,
           comp: charId === "gbduo" ? { x: 560, y: 530, face: Math.PI / 2, cd: 0, punchT: 0, moving: false } : null,
-          deadPending: false
+          deadPending: false, btnSeen: {}
         };
       }
       function snapshot() {
@@ -5806,8 +6060,10 @@
         for (var k2 in G.sellersUsed) G.snapshot.sellersUsed[k2] = G.sellersUsed[k2];
         G.snapshot.ownTypes = {}; if (G.ownTypes) for (var ok in G.ownTypes) if (G.ownTypes[ok]) G.snapshot.ownTypes[ok] = 1;
         G.snapshot.held = {}; if (G.held) for (var hk in G.held) G.snapshot.held[hk] = G.held[hk] ? 1 : 0;
-        G.snapshot.btns = G.btns ? { cookie: !!G.btns.cookie, throw: !!G.btns.throw, gummy: !!G.btns.gummy } : { cookie: true, throw: true, gummy: true };
+        G.snapshot.btns = G.btns ? { cookie: !!G.btns.cookie, throw: !!G.btns.throw, gummy: !!G.btns.gummy, punch: G.btns.punch !== false } : { cookie: true, throw: true, gummy: true, punch: true };
+        G.snapshot.btnSeen = {}; if (G.btnSeen) for (var bsk2 in G.btnSeen) if (G.btnSeen[bsk2]) G.snapshot.btnSeen[bsk2] = 1;
         G.snapshot.introPending = !!G.introPending;
+        G.snapshot.difficulty = G.difficulty || "cold"; // difficulty rides the snapshot, so RESTART DAY / night restores keep it
         G.snapshot.storySeen = {}; if (G.storySeen) for (var k3 in G.storySeen) G.snapshot.storySeen[k3] = G.storySeen[k3];
       }
       function restoreSnapshot() {
@@ -5830,8 +6086,15 @@
         // record written before the intro existed has neither field:
         // treat the intro as complete (all buttons live, beats seen
         // stay unseen but harmless) rather than replaying the quest.
-        G.btns = s.btns ? { cookie: !!s.btns.cookie, throw: !!s.btns.throw, gummy: !!s.btns.gummy } : { cookie: true, throw: true, gummy: true };
+        G.btns = s.btns ? { cookie: !!s.btns.cookie, throw: !!s.btns.throw, gummy: !!s.btns.gummy, punch: s.btns.punch !== false } : { cookie: true, throw: true, gummy: true, punch: true };
+        // Buttons ever shown ride along too, so light-ups never
+        // replay after a reload. A record written before they
+        // existed counts everything as already shown.
+        G.btnSeen = {};
+        if (s.btnSeen) { for (var bsk in s.btnSeen) if (s.btnSeen[bsk]) G.btnSeen[bsk] = true; }
+        else for (var blk = 0; blk < BTN_LIGHT12.length; blk++) G.btnSeen[BTN_LIGHT12[blk].key] = true;
         G.introPending = !!s.introPending;
+        G.difficulty = s.difficulty || G.difficulty || "cold"; pendingDiff12 = G.difficulty; // records written before difficulty existed restore as COLD
         G.storySeen = {}; if (s.storySeen) for (var k3 in s.storySeen) G.storySeen[k3] = s.storySeen[k3];
         G.intro = null;
       }
@@ -5943,6 +6206,44 @@
           lastFoeTracked12 = foe; lastFoeTimer12 = 0;
         }
       }
+      // ---------- first-appearance button light-ups ----------
+      // The first time a button JOINS the cluster it lights up:
+      // one bright pulse for 5 seconds from the moment it first
+      // appears, then it stops and the button is normal again,
+      // pressed or not. G.btnSeen (persisted in the run record
+      // via the snapshot / square snap) remembers what has ever
+      // been shown, so a reload never replays an old light-up.
+      // Detection lives in syncCounts: every grant funnels its
+      // visibility change through there.
+      var BTN_LIGHT12 = [
+        { key: "punch", id: "meleeBtn" }, { key: "throw", id: "btnThrow" }, { key: "gummy", id: "btnGummy" },
+        { key: "cookie", id: "btnCookie" }, { key: "mega", id: "btnMega" }, { key: "bite", id: "btnShield" }, { key: "super", id: "btnSuper" }
+      ];
+      var btnLightTimers12 = {};
+      function lightUpBtn12(key, el) {
+        el.classList.add("jc-newbtn");
+        if (btnLightTimers12[key]) clearTimeout(btnLightTimers12[key]);
+        btnLightTimers12[key] = setTimeout(function () {
+          el.classList.remove("jc-newbtn");
+          btnLightTimers12[key] = null;
+        }, 5000);
+      }
+      function btnPressed12(key) {
+        for (var i = 0; i < BTN_LIGHT12.length; i++) if (BTN_LIGHT12[i].key === key) {
+          var el = document.getElementById(BTN_LIGHT12[i].id);
+          if (el) { el.classList.remove("jc-newbtn"); }
+          if (btnLightTimers12[key]) { clearTimeout(btnLightTimers12[key]); btnLightTimers12[key] = null; }
+        }
+      }
+      function checkBtnLights12() {
+        if (!G || !G.btnSeen) return;
+        for (var i = 0; i < BTN_LIGHT12.length; i++) {
+          var b = BTN_LIGHT12[i], el = document.getElementById(b.id);
+          if (!el) continue;
+          if (el.style.display === "none") { el.classList.remove("jc-newbtn"); continue; }
+          if (!G.btnSeen[b.key]) { G.btnSeen[b.key] = true; lightUpBtn12(b.key, el); }
+        }
+      }
       function syncCounts() {
         if (!G || !G.ammo) return;
         deriveOwned12(); // every buy / pickup / grant / top-up funnels through here: latch owned + held flags while counts are up
@@ -5955,13 +6256,17 @@
         el = document.getElementById("shieldCt"); if (el) el.textContent = G.shieldT > 0 ? Math.ceil(G.shieldT) : (G.shields || 0);
         el = document.getElementById("btnShield"); if (el) { el.style.display = ((G.shields || 0) > 0 || G.shieldT > 0) ? "" : "none"; el.classList.toggle("active", G.shieldT > 0); }
         el = document.getElementById("btnSuper"); if (el) el.style.display = G.superUnlocked ? "" : "none";
-        // story-gated action buttons: hidden until the intro / the
-        // Night 1 gummy card unlocks them (PUNCH is never gated)
+        // story-gated action buttons: hidden until the intro
+        // grants them — PUNCH at Snap's first talk, COOKIE at the
+        // first gathered cookie, THROW at the sprinkle grant,
+        // GRENADE at the Night 1 gummy card
         if (G.btns) {
           el = document.getElementById("btnThrow"); if (el) el.style.display = G.btns.throw ? "" : "none";
           el = document.getElementById("btnGummy"); if (el) el.style.display = G.btns.gummy ? "" : "none";
           el = document.getElementById("btnCookie"); if (el) el.style.display = G.btns.cookie ? "" : "none";
+          el = document.getElementById("meleeBtn"); if (el) el.style.display = G.btns.punch ? "" : "none";
         }
+        checkBtnLights12();
       }
       // Auto-switch flash: brief name tag over the THROW button when
       // doThrow rolls over to a new sprinkle type (see #throwFlash).
@@ -5979,6 +6284,7 @@
       function doThrow() {
         if (!G || G.state !== "play") return;
         if (G.btns && !G.btns.throw) return; // THROW is Snap's gift in the intro
+        btnPressed12("throw");
         if (swingAnim && swingAnim.t < 0.3) return;
         if (G.ammo[G.curType] <= 0) {
           // SPRINKLE AUTO-SWITCH: the active type is dry, so roll to
@@ -6025,6 +6331,7 @@
       function doCookie() {
         if (!G || (G.state !== "play" && G.state !== "square" && G.state !== "intro")) return;
         if (G.btns && !G.btns.cookie) return; // COOKIE appears with the first gathered cookie
+        btnPressed12("cookie");
         if (G.cookies <= 0) return;
         // Full HP normally blocks the eat — but nothing can hurt you
         // during Snap's intro quest, so without this the Day 1 gag
@@ -6040,11 +6347,39 @@
       function doMegaCookie() {
         if (!G || (G.state !== "play" && G.state !== "square" && G.state !== "intro")) return;
         if ((G.megas || 0) <= 0 || player.hp >= player.maxHp) return;
+        btnPressed12("mega");
         G.megas--; player.hp = player.maxHp; // a Mega Cookie is a full heal, nothing less
         sfx("megaHeal");
         showToast12("MEGA COOKIE \u2014 FULLY HEALED!");
         syncCounts();
         if (G.state === "square") persistRun12("square");
+      }
+      // Standing Order (Baker, 150 bells, one-time PERMANENT in
+      // SAVE.standingOrder): the Baker keeps a cookie warm for you.
+      // While owned, the moment missing HP reaches what one regular
+      // cookie heals (cookieHeal(): 3, or 5 with Better Recipe), one
+      // cookie is eaten automatically through the normal doCookie
+      // path (same heal, same chime, count drops, HUD syncs). A ~1s
+      // cooldown after each auto-eat stops a burst of hits from
+      // chain-eating the whole stack in one instant; once it lapses
+      // the check runs again (jcStatusFx re-checks every frame).
+      // Never fires at hp <= 0 (a lethal hit still kills), never
+      // touches Mega Cookies, and the missing-HP threshold means the
+      // heal is never mostly wasted.
+      var standCd12 = 0;
+      function maybeStandingOrder12() {
+        if (!SAVE.standingOrder) return;
+        if (!G || (G.state !== "play" && G.state !== "intro")) return;
+        if (standCd12 > 0) return;
+        if (player.hp <= 0) return; // dead is dead
+        if ((G.cookies || 0) <= 0) return;
+        if (player.maxHp - player.hp < cookieHeal()) return;
+        var before12 = G.cookies;
+        doCookie();
+        if (G.cookies < before12) {
+          standCd12 = 1;
+          showToast12("\u{1F36A} STANDING ORDER \u2014 AUTO-ATE A COOKIE!");
+        }
       }
       function damageFoe(b, dmg, src, kbx, kby) {
         if (b.dead) return;
@@ -6109,6 +6444,7 @@
       function doShield() {
         if (!G || (G.state !== "play" && G.state !== "square" && G.state !== "intro")) return;
         if ((G.shields || 0) <= 0 || G.shieldT > 0) return;
+        btnPressed12("bite");
         G.shields--; G.shieldT = 10;
         burst(player.x, player.y - 16, "#ff9ecf", 10);
         showToast12("GINGERBREAD BITE \u2014 10 seconds, nothing can hurt you!");
@@ -6123,6 +6459,7 @@
         if (G.nt) { G.nt.dmgTaken += dmg; if (isCharge) G.nt.chargeHit = true; }
         player.hurtFlash = 0.25;
         burst(player.x, player.y - 6, "#ff5040", 6);
+        maybeStandingOrder12(); // Standing Order: hurt enough + cookies in stock = auto-eat (no-op unless owned)
       }
 
       // ---------- spawning + the night director ----------
@@ -6162,11 +6499,12 @@
           x = sp.x + rnd12(-10, 10); y = sp.y + rnd12(-8, 8);
           if (pointBlocked(x, y, 12) || dist(player.x, player.y, x, y) < SPAWN_MIN_DIST12) { x = sp.x; y = sp.y; }
         }
+        var dmult = diffOf12(); // difficulty scales at spawn: HP + speed (counts scale in startWave12); foes already alive keep what they spawned with
         var e = {
           x: x, y: y, r: t.r, type: type, name: t.label, size: t.size,
-          hp: t.hp, maxHp: t.hp, color: { dark: t.burst },
+          hp: t.hp * dmult.hp, maxHp: t.hp * dmult.hp, color: { dark: t.burst },
           wob: Math.random() * Math.PI * 2,
-          speed: t.speed, faceAng: Math.PI / 2, moving: false,
+          speed: t.speed * dmult.speed, faceAng: Math.PI / 2, moving: false,
           dead: false, flop: 0, hitFlash: 0, deadT: 0,
           base: t.base || type, boss: !!t.boss, dmg: t.dmg, bells: t.bells,
           fly: !!t.fly, latch: !!t.latch, crawler: !!t.crawler, charger: !!t.charger,
@@ -6191,7 +6529,7 @@
         lastFoeTracked12 = null; lastFoeTimer12 = 0;
         spawnQueue12 = [];
         var wv = NIGHTS12[G.night].waves[G.wave - 1];
-        for (var i = 0; i < wv.length; i++) for (var n = 0; n < wv[i][1]; n++) spawnQueue12.push(wv[i][0]);
+        for (var i = 0; i < wv.length; i++) { var dcnt = diffCount12(wv[i][0], wv[i][1]); for (var n = 0; n < dcnt; n++) spawnQueue12.push(wv[i][0]); }
         spawnQueue12.sort(function () { return Math.random() - 0.5; });
         // No dead wait on WAVE 1 ONLY: its first group (up to 4)
         // enters RIGHT NOW at the covered points nearest the
@@ -6369,6 +6707,12 @@
         // off. Stars draw in the foe renderer while stunT > 0, the
         // same presentation as the reindeer's obstacle stun.
         if (e.stunT > 0) { e.stunT -= dt; e.moving = false; return; }
+        // SCRIPTED HOLD (intro ambush callout): the foe stands its
+        // ground — no moving, no attacking — until the script
+        // releases it (holdT cleared by the dialogue callback).
+        // Unlike stunT it draws no stars and never ticks down:
+        // the zombie has been spotted, not stunned.
+        if (e.holdT > 0) { e.moving = false; return; }
 
         if (e.jackbox) {
           e.t -= dt;
@@ -6869,6 +7213,12 @@
         if (!G) return;
         if (bannerT12 > 0) { bannerT12 -= dt; if (bannerT12 <= 0) { bannerEl.classList.remove("show"); bannerEl.classList.remove("incoming"); if (crateBanner12) { crateBanner12 = false; showBanner12("\u2726 4 SUPPLY CRATES SPARKLE AT THE TOWN EDGES \u2726", 2.6); } } }
         if (G.superCd > 0) G.superCd -= dt;
+        // Standing Order: tick the post-auto-eat cooldown, then
+        // re-check every frame — covers teddy-latch damage over time
+        // (which bypasses hurtPlayer) and lets a still-hurt player
+        // eat again once the cooldown lapses.
+        if (standCd12 > 0) standCd12 -= dt;
+        maybeStandingOrder12();
         // gingerbread shield timer: exactly 10s of cover, badge counts down
         if (G.shieldFlash > 0) G.shieldFlash -= dt;
         if (G.shieldT > 0) {
@@ -6924,6 +7274,7 @@
           bEl.classList.remove("talk");
           if (near) { bEl.style.display = ""; bEl.textContent = near.nm.split(" ")[0].toUpperCase() + " SHOP"; }
           else bEl.style.display = "none";
+          dockActionBtn12(); // while a dialogue is open the button docks above the box, never under it
         }
         // the Intro: SGT. SNAP is the quest giver — near him during
         // a talk stage the SHOP button becomes his TALK prompt.
@@ -6938,11 +7289,35 @@
           nearSeller12 = nb12;
           var tEl = document.getElementById("btnShop");
           var talkStage = G.intro.stage === "talk" || G.intro.stage === "return" || G.intro.stage === "talk2";
-          var isTalk12 = !!(nb12 && nb12.id === "snap" && talkStage && !dlg12);
+          var isTalk12 = !!(nb12 && nb12.id === "snap" && talkStage);
           tEl.classList.toggle("talk", isTalk12);
           if (isTalk12) { tEl.style.display = ""; tEl.textContent = "TALK"; }
-          else if (nb12 && !dlg12) { tEl.style.display = ""; tEl.textContent = nb12.nm.split(" ")[0].toUpperCase() + " SHOP"; }
+          else if (nb12) { tEl.style.display = ""; tEl.textContent = nb12.nm.split(" ")[0].toUpperCase() + " SHOP"; }
           else tEl.style.display = "none";
+          dockActionBtn12(); // while a dialogue is open the button docks above the box, never under it
+          // movement hint dismissal: a real move, Snap's talk
+          // starting, or the quest moving past the talk stage
+          // ends it — and it never comes back for this run
+          if (G.moveHintOn) {
+            var mhMoved = G.tutSpawn && dist(player.x, player.y, G.tutSpawn.x, G.tutSpawn.y) > 36;
+            if (mhMoved || dlg12 || G.intro.stage !== "talk") { G.moveHintOn = false; syncMoveHint12(); }
+          }
+          // Snap spots the ambush zombie the moment it walks
+          // into the frame: he calls the punch in dialogue and
+          // the zombie holds its ground (holdT) until the line
+          // is dismissed, so the callout itself can never get
+          // the player hit. Fires once, only while no other
+          // dialogue is up.
+          if (G.intro.stage === "ambush" && G.intro.foe && !G.intro.foe.dead && !G.intro.ambushCalled && !dlg12) {
+            var af12 = G.intro.foe;
+            if (af12.y - 26 < cam.y + VIEW_H && af12.y > cam.y) {
+              G.intro.ambushCalled = true;
+              af12.holdT = 1;
+              showDialogue12("SGT. SNAP", [
+                "CONTACT! Coming up from the south! You see him, soldier? PUNCH HIM!"
+              ], function () { if (G && G.intro && G.intro.foe) G.intro.foe.holdT = 0; });
+            }
+          }
           if (G.intro.stage === "ambush" && G.intro.foe && G.intro.foe.dead) {
             G.intro.stage = "talk2"; G.intro.foe = null;
             showToast12("It's down. Go talk to Sgt. Snap.");
@@ -7131,11 +7506,11 @@
       function drawSeller12(s) {
         drawShadow(s.x, s.y, 52, "seller-" + s.id);
         drawSprite(IMG[s.img], s.x, s.y, 52, Math.PI / 2);
-        drawNameTag12(s.nm, s.x, s.y - 58, nearSeller12 === s);
+        drawNameTag12(s.nm, s.x, s.y - 58, nearSeller12 === s, s.id);
         // A pending story beat outranks the shop invitation:
         // the "!" quest bubble replaces the item bubble until
         // the player has talked to this seller.
-        if (pendingBeatSeller12() === s.id) drawQuestBubble12(s.x, s.y);
+        if (pendingBeatSeller12() === s.id) drawQuestBubble12(s.x, s.y, s.id);
         else drawBubble12(s.x, s.y, s.id);
       }
       // ---------- seller speech bubbles (square phase) ----------
@@ -7203,10 +7578,12 @@
       // Snap's quest bubble: a white rounded rect with a tail,
       // bobbing over the head. Returns the bubble's centre so
       // the caller can draw its content (icon disc, or "!").
-      function bubbleShell12(x, feetY) {
+      function bubbleShell12(x, feetY, id) {
         var bob = Math.sin(elapsed * 2.4 + x * 0.013) * 1.6;
         var bw = 32, bh = 25, r = 7;
         var bx = x - bw / 2, by = feetY - 100 + bob;
+        // the shell (plus its tail) is a tap target for its owner
+        if (id) noteTapHit12(id, bx - 10, by - 10, bx + bw + 10, by + bh + 16);
         var cx = x, cy = by + bh / 2;
         ctx.save();
         ctx.shadowColor = "rgba(0,0,0,.35)"; ctx.shadowBlur = 3; ctx.shadowOffsetY = 1;
@@ -7227,7 +7604,7 @@
       function drawBubble12(x, feetY, id) {
         var spec = BUBBLE12[id]; if (!spec) return;
         if (!sellerBubbleOn12(id)) return;
-        var c = bubbleShell12(x, feetY);
+        var c = bubbleShell12(x, feetY, id);
         ctx.fillStyle = spec.col;
         ctx.beginPath(); ctx.arc(c.cx, c.cy, 9.5, 0, Math.PI * 2); ctx.fill();
         var im = bubbleImg12(id);
@@ -7236,8 +7613,8 @@
       // Snap's quest bubble: the same shell as the sellers',
       // with Snap's red disc and a bold white "!" — the
       // content is the quest, not an item.
-      function drawQuestBubble12(x, feetY) {
-        var c = bubbleShell12(x, feetY);
+      function drawQuestBubble12(x, feetY, id) {
+        var c = bubbleShell12(x, feetY, id);
         ctx.fillStyle = "#d92b20";
         ctx.beginPath(); ctx.arc(c.cx, c.cy, 9.5, 0, Math.PI * 2); ctx.fill();
         ctx.fillStyle = "#ffffff";
@@ -7306,6 +7683,7 @@
         paused12 = true;
         renderLoadout();
         musSyncUI12();
+        diffSyncUI12();
         document.getElementById("pauseMenu").style.display = "flex";
       }
       function closePause() {
@@ -7380,6 +7758,12 @@
         var hp = Math.max(0, Math.min(player.maxHp, Math.round(player.hp)));
         var hearts = ""; for (var hi = 0; hi < player.maxHp; hi++) hearts += hi < hp ? "\u2665" : "\u2661";
         seg(l2, "HP", hearts + " " + hp + "/" + player.maxHp, "hp");
+        // Standing Order chip: owned-only (VS rule — before the
+        // Baker purchase it does not appear here at all).
+        if (SAVE.standingOrder) {
+          var l3 = document.createElement("div"); l3.className = "sline"; d.appendChild(l3);
+          seg(l3, "STANDING ORDER", "AUTO-COOKIE ON", "super on");
+        }
         return d;
       }
       function renderLoadoutChars12() {
@@ -7559,6 +7943,7 @@
         if (!G || G.state !== "title") return;
         startMusic12();
         pendingJump12 = null;
+        pendingDiff12 = null; pendingChar12 = null; // a fresh game re-asks difficulty, COLD highlighted by default
         clearRun12();
         refreshTitleMenu();
         document.getElementById("titleScr").style.display = "none";
@@ -7770,8 +8155,9 @@
             if (!un) { var rq = document.createElement("div"); rq.className = "req"; rq.textContent = r.req; d.appendChild(rq); }
             if (un) d.onclick = function () {
               document.getElementById("charselect").style.display = "none";
-              if (pendingJump12) { var jn12 = pendingJump12; pendingJump12 = null; startPasswordRun12(r.id, jn12); }
-              else { clearRun12(); G = newRun(r.id); startIntro(); } // a fresh run opens with Snap's quest, not the waves
+              pendingChar12 = r.id;
+              if (!pendingDiff12) pendingDiff12 = "cold";
+              showDiffSelect(); // difficulty comes right after the fighter pick; picking one starts the run (beginPickedRun12)
             };
             grid.appendChild(d);
           })(ROSTER12[i]);
@@ -7835,6 +8221,14 @@
             buy: function () { G.shields = (G.shields || 0) + 1; } });
           rows.push({ icon: "icon-heart", nm: "HEART", ds: "+1 max health. PERMANENT, every run, forever.", price: 100, dis: B < 100,
             buy: function () { SAVE.mega++; persist(); player.maxHp++; player.hp++; } });
+          // Standing Order: one-time PERMANENT (SAVE.standingOrder,
+          // survives runs and deaths, password kits never grant it).
+          // Once bought the row flips to OWNED and cannot re-buy.
+          if (SAVE.standingOrder)
+            rows.push({ icon: "cookie", nm: "Standing Order", ds: "OWNED. The Baker keeps a cookie warm for you. The moment you're hurt enough to need one, you eat it automatically.", price: -1, owned: true, dis: true, buy: function () {} });
+          else
+            rows.push({ icon: "cookie", nm: "Standing Order", ds: "The Baker keeps a cookie warm for you. The moment you're hurt enough to need one, you eat it automatically.", price: 150, dis: B < 150,
+              buy: function () { SAVE.standingOrder = true; persist(); showToast12("STANDING ORDER \u2014 THE BAKER KEEPS A COOKIE WARM FOR YOU!"); } });
         }
         if (id === "snap") {
           // Training: +50% punch damage per tier, 3 tiers max, priced
@@ -7874,7 +8268,7 @@
             var ds = document.createElement("div"); ds.className = "ds"; ds.textContent = r.ds; inf.appendChild(ds);
             d.appendChild(inf);
             var b = document.createElement("button");
-            b.textContent = r.price < 0 ? "\u2014" : (r.price === 0 ? "FREE" : "\u{1F514} " + r.price);
+            b.textContent = r.owned ? "OWNED" : (r.price < 0 ? "\u2014" : (r.price === 0 ? "FREE" : "\u{1F514} " + r.price));
             b.disabled = r.dis;
             b.onclick = function () {
               if (r.price > 0) { if (G.bells < r.price) { sfx("denied"); return; } G.bells -= r.price; }
@@ -7897,11 +8291,39 @@
       // (or Space / Enter / E) to advance. While it is open the
       // update loop zeroes movement input, so the world waits.
       var dlg12 = null;
-      function showDialogue12(name, lines, onDone) {
-        dlg12 = { name: name, lines: lines, i: 0, onDone: onDone || null };
+      // While a dialogue is open, the TALK/SHOP action button
+      // docks ABOVE the dialogue box: its bottom edge sits 10px
+      // over the box's top edge, measured off the box's live
+      // height (lines wrap differently per line and per frame
+      // width), so the two never overlap and the button stays
+      // fully visible and tappable for the whole conversation.
+      // With no dialogue open the inline bottom clears and the
+      // button returns to its stylesheet slot (118px, or 176px
+      // in TALK mode) above the quest banner. Called when a
+      // dialogue opens, on every advance, and per frame from
+      // the square/intro proximity prompts, so a rotation or
+      // resize mid-conversation re-docks it.
+      function dockActionBtn12() {
+        var b = document.getElementById("btnShop");
+        if (!b) return;
+        if (dlg12) {
+          var d = document.getElementById("dialogue");
+          var h = d ? d.offsetHeight : 0;
+          b.style.bottom = "calc(" + (12 + h + 10) + "px + env(safe-area-inset-bottom))";
+        } else if (b.style.bottom) {
+          b.style.bottom = "";
+        }
+      }
+      function showDialogue12(name, lines, onDone, onLine) {
+        dlg12 = { name: name, lines: lines, i: 0, onDone: onDone || null, onLine: onLine || null };
         document.getElementById("dlgName").textContent = name;
         document.getElementById("dlgText").textContent = lines[0];
         document.getElementById("dialogue").style.display = "block";
+        // dock the action button above the box in the same
+        // synchronous step that opens the dialogue, so no frame
+        // ever paints the two overlapping
+        dockActionBtn12();
+        if (dlg12.onLine) dlg12.onLine(0); // a line can stage a reveal the moment it plays (Snap naming the PUNCH button)
       }
       function advanceDialogue12() {
         if (!dlg12) return;
@@ -7909,9 +8331,12 @@
         if (dlg12.i >= dlg12.lines.length) {
           var cb = dlg12.onDone; dlg12 = null;
           document.getElementById("dialogue").style.display = "none";
+          dockActionBtn12(); // dialogue closed: the button returns to its normal slot
           if (cb) cb();
         } else {
           document.getElementById("dlgText").textContent = dlg12.lines[dlg12.i];
+          dockActionBtn12(); // the new line can wrap to a different box height: re-dock
+          if (dlg12.onLine) dlg12.onLine(dlg12.i);
         }
       }
       (function () {
@@ -7942,7 +8367,7 @@
         var obj = st === "talk" ? "Talk to Sgt. Snap in the square"
           : st === "crates" ? "Break the crates around town \u2014 gather the cookies"
           : st === "return" ? "Cookies gathered \u2014 take them back to Sgt. Snap"
-          : st === "ambush" ? "Something came out of the dark \u2014 FIGHT!"
+          : st === "ambush" ? "Zombie in the square \u2014 PUNCH IT!"
           : st === "talk2" ? "Talk to Sgt. Snap" : "";
         if (!obj) { el.style.display = "none"; return; }
         var html = "";
@@ -7998,12 +8423,24 @@
         }
         return placed;
       }
+      // ---------- first-drop movement hint (fresh runs only) ----------
+      // Armed by beginPickedRun12 for a brand-new run's drop-in
+      // and consumed by startIntro: Continue, RESTART DAY and
+      // password entries never arm it, so it can only ever show
+      // once, at the very start of a fresh run, and it dismisses
+      // the moment the player moves a real distance or Snap's
+      // first talk begins.
+      var tutArmMove12 = false;
+      function syncMoveHint12() {
+        var el = document.getElementById("moveHint");
+        if (el) el.style.display = (G && G.moveHintOn && G.state === "intro") ? "flex" : "none";
+      }
       function startIntro() {
         G.state = "intro";
         G.night = 1; G.wave = 0; G.nt = null;
         G.introPending = true;
         G.intro = { stage: "talk", cookies: 0, foe: null };
-        G.btns = { cookie: false, throw: false, gummy: false };
+        G.btns = { punch: false, cookie: false, throw: false, gummy: false }; // a fresh run spawns with NO combat buttons: PUNCH is Snap's grant at the first talk
         bears = []; thrown.length = 0; bullets.length = 0;
         shots12 = []; drops12 = []; puddles12 = []; rings12 = []; bossRef = null;
         G.latches = []; G.dotAcc = 0;
@@ -8011,11 +8448,14 @@
         player.face = Math.PI / 2; player.aim = Math.PI / 2;
         collideCircle(player);
         crates12 = spawnQuestCrates12(); cratesNight12 = 0; cratesOpened12 = 0; crateBanner12 = false;
+        G.moveHintOn = !!tutArmMove12; tutArmMove12 = false; // the drop-in hint: armed for fresh runs only, consumed here
+        G.tutSpawn = { x: player.x, y: player.y };
         snapshot();
         persistRun12("night");
         document.getElementById("btnStart").style.display = "none";
         document.getElementById("btnShop").style.display = "none";
         syncCounts();
+        syncMoveHint12();
         updateQuestHud12();
         showBanner12("SUGARPINE \u2014 A QUIET MORNING", 2.4);
       }
@@ -8032,6 +8472,17 @@
         }
         updateQuestHud12();
       }
+      // PUNCH is Snap's grant: a fresh run spawns with NO combat
+      // buttons (movement only), and the red button joins the
+      // cluster during his first talk, the moment he names it —
+      // lit up like every first appearance. The grant rides
+      // G.btns through the snapshot, so a mid-quest save/reload
+      // keeps it.
+      function grantPunch12() {
+        if (!G || !G.btns || G.btns.punch) return;
+        G.btns.punch = true;
+        syncCounts();
+      }
       function introTalk12() {
         if (!G || G.state !== "intro" || !G.intro || dlg12) return;
         var st = G.intro.stage;
@@ -8039,8 +8490,10 @@
           showDialogue12("SGT. SNAP", [
             "Hold it right there. You\u2019re just the recruit I was hoping for.",
             "Cookie crates got hauled all over town this morning, and every last lid is stuck fast. I need those cookies gathered, and I need them now.",
+            "See that red button? That\u2019s your PUNCH. Use it to break open the crates.",
             "Break open all 5 crates and bring the cookies back to me. Move out!"
-          ], function () { if (G && G.intro) { G.intro.stage = "crates"; updateQuestHud12(); } });
+          ], function () { grantPunch12(); if (G && G.intro) { G.intro.stage = "crates"; updateQuestHud12(); } },
+          function (li) { if (li === 2) grantPunch12(); }); // the red button appears, lit up, the moment Snap names it
         } else if (st === "return") {
           if ((G.cookies || 0) <= 0) {
             // SECRET: finished the gather, then ate every last one before
@@ -8067,13 +8520,30 @@
       }
       function startAmbush12() {
         if (!G || !G.intro) return;
-        var bk = null;
-        for (var i = 0; i < SELLERS12.length; i++) if (SELLERS12[i].id === "snap") bk = SELLERS12[i];
         G.intro.stage = "ambush";
-        // the zombie elf pops out from behind Sgt. Snap and comes
-        // straight for the player: a normal zombie, punch only
-        G.intro.foe = spawnFoe12("zombie", bk.x - 34, bk.y - 10);
-        showBanner12("BEHIND YOU!", 1.8);
+        G.intro.ambushCalled = false;
+        // FIRST ZOMBIE ENTRANCE (reworked staging): no more
+        // popping out from behind Snap — new players died before
+        // they knew a fight had started. The zombie elf now
+        // ENTERS FROM THE BOTTOM OF THE SCREEN: spawned just
+        // below the camera's visible south edge, on the open
+        // plaza under the player (the talk happens within 55px
+        // of Snap, so the player's x is always on the main
+        // street — never behind a building), and it walks north
+        // into view at normal zombie speed. The moment it
+        // crosses into the frame Snap spots it and calls the
+        // punch (per-frame check in the intro tick below); the
+        // zombie holds its ground while Snap is talking, so it
+        // can never land a cheap hit mid-dialogue. After the
+        // callout the fight plays exactly as before.
+        var sx = player.x, sy = cam.y + VIEW_H + 30;
+        if (sy > BOUNDS.y1 - 24) sy = BOUNDS.y1 - 24;
+        if (pointBlocked(sx, sy, 12)) {
+          var offs = [0, -28, 28, -56, 56, -84, 84];
+          sx = 600;
+          for (var oi = 0; oi < offs.length; oi++) { if (!pointBlocked(600 + offs[oi], sy, 12)) { sx = 600 + offs[oi]; break; } }
+        }
+        G.intro.foe = spawnFoe12("zombie", sx, sy);
         updateQuestHud12();
       }
       function grantSprinkles12() {
@@ -8236,21 +8706,54 @@
       bindBtn12("btnPause", function () { openPause(); });
       bindBtn12("btnLoadout", function () { openPause(); }); // direct path to the loadout panel, square or mid-wave
       bindBtn12("btnSuper", function () { melee(true); });
-      bindBtn12("btnShop", function () {
-        if (!G || !nearSeller12 || dlg12) return;
+      // THE interaction with one of the four square NPCs, shared
+      // by the SHOP/TALK action button and by tap-to-interact:
+      // exactly the same talk/story/shop outcome, under exactly
+      // the same conditions — no dialogue already open, and the
+      // player inside the same 55-unit range the proximity
+      // prompt requires. Out of range (or mid-dialogue, or in a
+      // state with no seller interaction) it simply does
+      // nothing: no remote shopping.
+      function interactWithSeller12(seller) {
+        if (!G || !seller || dlg12) return;
+        if (dist(player.x, player.y, seller.x, seller.y) >= 55) return;
         if (G.state === "intro") {
           // Snap talks during his quest stages; outside them he
           // trades like everyone else, and so does the Baker
           var tsB = G.intro && (G.intro.stage === "talk" || G.intro.stage === "return" || G.intro.stage === "talk2");
-          if (nearSeller12.id === "snap" && tsB) introTalk12(); else openShop(nearSeller12);
+          if (seller.id === "snap" && tsB) introTalk12(); else openShop(seller);
           return;
         }
         if (G.state === "square") {
           // Talking to the beat-marked seller plays their
           // story beat first; the shop opens on the next talk.
-          if (pendingBeatSeller12() === nearSeller12.id) { playStoryBeat12(); return; }
-          openShop(nearSeller12);
+          if (pendingBeatSeller12() === seller.id) { playStoryBeat12(); return; }
+          openShop(seller);
         }
+      }
+      // TAP-TO-INTERACT: given a world-space point, find the
+      // topmost bubble/nametag hit region recorded by the last
+      // draw and run that NPC's interaction. Returns true when
+      // the point landed on a bubble/nametag at all (in the
+      // square/intro states where those visuals live), so the
+      // caller consumes the tap and never starts a move-drag
+      // with it — even when the interaction itself is gated off
+      // by range, the finger was clearly aimed at the character,
+      // not at movement.
+      function tryTapInteract12(wx, wy) {
+        if (!G || (G.state !== "square" && G.state !== "intro")) return false;
+        for (var i = tapHits12.length - 1; i >= 0; i--) {
+          var h = tapHits12[i];
+          if (wx >= h.x0 && wx <= h.x1 && wy >= h.y0 && wy <= h.y1) {
+            for (var j = 0; j < SELLERS12.length; j++) if (SELLERS12[j].id === h.id) { interactWithSeller12(SELLERS12[j]); break; }
+            return true;
+          }
+        }
+        return false;
+      }
+      bindBtn12("btnShop", function () {
+        if (!G || !nearSeller12 || dlg12) return;
+        interactWithSeller12(nearSeller12);
       });
       bindBtn12("btnStart", function () { if (G && G.state === "square" && !dlg12) startNight(G.night + 1); });
       document.getElementById("btnEnterCode").onclick = function () {
@@ -8267,6 +8770,14 @@
       document.getElementById("btnTrophyBack").onclick = function () { document.getElementById("trophies").style.display = "none"; if (G && G.state === "title") showCharSelect(); };
       document.getElementById("btnShopClose").onclick = function () { document.getElementById("shop").style.display = "none"; };
       document.getElementById("btnResume").onclick = function () { closePause(); };
+      // DIFFICULTY row: the button carries the current difficulty;
+      // a tap cycles CHILL -> COLD -> FROZEN. Applies to foes
+      // spawned after the switch and persists to the run record.
+      document.getElementById("btnDiffCycle").onclick = function () {
+        var cur = diffOf12().id;
+        var nx = DIFF_ORDER12[(DIFF_ORDER12.indexOf(cur) + 1) % DIFF_ORDER12.length];
+        setDifficulty12(nx);
+      };
       // Music controls: a plain click (fires exactly once per tap —
       // a toggle must never go through the double-bound bindBtn12)
       // plus a touchstart that only stops the tap leaking into the
@@ -8380,6 +8891,7 @@
         nightClear: nightClear, enterSquare: enterSquare, die: die12, victory: victory12,
         advanceFromMsg: advanceFromMsg, restartDay: restartDayToSquare12, deathToTitle: deathToTitle12, showCharSelect: showCharSelect, showTrophies: showTrophies,
         openShop: openShop, shopRowsFor: shopRowsFor, isUnlocked: isUnlocked, awardTrophy: awardTrophy,
+        tapHits: function () { return tapHits12.slice(); }, tapInteract: tryTapInteract12, interactSeller: interactWithSeller12,
         snapshot: snapshot, restoreSnapshot: restoreSnapshot, syncCounts: syncCounts,
         persistRun: persistRun12, clearRun: clearRun12, restoreRun: restoreRun12,
         runRecord: function () { return pendingRun12; },
@@ -8392,11 +8904,17 @@
         titleState: function () { function vis(id) { var el = document.getElementById(id); return !!el && el.style.display !== "none"; } return { continue: vis("btnContinue"), newGame: vis("btnNewGame"), start: vis("btnTitleStart"), hasRun: !!pendingRun12, deadPending: !!(G && G.deadPending) }; },
         titleLoad: function () { var scr = document.getElementById("titleScr"); return { done: jcTitleLoadDone, settled: __tlDone, total: __tlTotal, steps: __tlSteps, loading: !!(scr && scr.classList.contains("jc-loading")) }; },
         openPause: openPause, closePause: closePause, renderLoadout: renderLoadout,
-        startIntro: startIntro, introTalk: introTalk12, doMegaCookie: doMegaCookie, doShield: doShield, swapChar: swapChar12,
+        showDiffSelect: showDiffSelect, setDifficulty: setDifficulty12, beginPickedRun: beginPickedRun12,
+        difficulty: function () { return diffOf12(); }, diffCount: diffCount12, pendingDiff: function () { return pendingDiff12; }, pendingChar: function () { return pendingChar12; },
+        startIntro: startIntro, introTalk: introTalk12, doMegaCookie: doMegaCookie, doShield: doShield, swapChar: swapChar12, maybeStandingOrder: maybeStandingOrder12,
         STORY_BEATS: STORY_BEATS12, maybeStoryBeat: maybeStoryBeat12, showDialogue: showDialogue12, advanceDialogue: advanceDialogue12,
         dialogue: function () { return dlg12 ? { name: dlg12.name, line: dlg12.lines[dlg12.i], i: dlg12.i, n: dlg12.lines.length } : null; },
-        quest: function () { return G && G.intro ? { stage: G.intro.stage, cookies: G.intro.cookies, foe: G.intro.foe ? { type: G.intro.foe.type, dead: !!G.intro.foe.dead, hp: G.intro.foe.hp } : null } : null; },
-        btns: function () { return G && G.btns ? { cookie: !!G.btns.cookie, throw: !!G.btns.throw, gummy: !!G.btns.gummy } : null; },
+        quest: function () { return G && G.intro ? { stage: G.intro.stage, cookies: G.intro.cookies, called: !!G.intro.ambushCalled, foe: G.intro.foe ? { type: G.intro.foe.type, dead: !!G.intro.foe.dead, hp: G.intro.foe.hp, x: G.intro.foe.x, y: G.intro.foe.y, holdT: G.intro.foe.holdT || 0 } : null } : null; },
+        startAmbush: startAmbush12, grantPunch: grantPunch12,
+        moveHint: function () { var el = document.getElementById("moveHint"); return { on: !!(G && G.moveHintOn), shown: !!el && el.style.display !== "none" }; },
+        btnSeen: function () { return G && G.btnSeen ? G.btnSeen : null; },
+        btnLights: function () { var o = {}; for (var i = 0; i < BTN_LIGHT12.length; i++) { var el = document.getElementById(BTN_LIGHT12[i].id); o[BTN_LIGHT12[i].key] = el ? { vis: el.style.display !== "none", lit: el.classList.contains("jc-newbtn"), soft: el.classList.contains("jc-newbtn-soft") } : null; } return o; },
+        btns: function () { return G && G.btns ? { punch: !!G.btns.punch, cookie: !!G.btns.cookie, throw: !!G.btns.throw, gummy: !!G.btns.gummy } : null; },
         heartsHud: function () { var el = document.getElementById("heartsHud"); return el ? { html: el.innerHTML, low: el.classList.contains("low") } : null; },
         musicState: musicState12, startMusic: startMusic12, setMusicMuted: setMusicMuted12, toggleMusicMuted: toggleMusicMuted12,
         sfx: sfx, setSfxMuted: setSfxMuted12, toggleSfxMuted: toggleSfxMuted12,
