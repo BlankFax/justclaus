@@ -258,10 +258,35 @@
 
       /* ===== Just Claus - 12 Nights additions ===== */
       #btnCluster { flex-direction: column; align-items: flex-end; }
-      #btnCluster .btnRow { display: flex; gap: 14px; }
+      #btnCluster .btnRow { display: flex; gap: 14px; position: relative; }
+      /* Combat cluster: PUNCH (70px) is the anchor at the BOTTOM,
+         centered under the group. THROW (62px) sits directly ABOVE
+         PUNCH, centered over it (its row margin puts its center on
+         PUNCH's center line), perched just over PUNCH's top edge.
+         GRENADE/GUMMY (48px) is the TOP RIGHT of the cluster: its
+         row is first of the three and flush with the cluster's right
+         edge, so it is the highest and rightmost button. Rows stack
+         GUMMY, THROW, PUNCH top-to-bottom, so the group reads as a
+         short diagonal rising to the right.
+         THROW's row also carries a small relative top offset. A
+         center-to-center midpoint between PUNCH and GRENADE reads
+         wrong on screen: PUNCH is much bigger, so blue's lower edge
+         nearly touches red while a big gap hangs above it. The row
+         is shifted 12px up from that midpoint, which puts blue
+         visibly closer to green than to red. Measured from the
+         cluster's bottom edge (desktop): PUNCH center 35px, GRENADE
+         center 184px, plain-stack THROW center 115px; the row sits
+         at top: -6.5px, landing THROW's center at 121.5px.
+         Horizontal position untouched. */
+      #btnCluster #btnThrow { width: 62px; height: 62px; }
+      #btnCluster #btnGummy { width: 48px; height: 48px; }
+      #btnCluster .rowPunch { margin-right: 74px; }
+      #btnCluster .rowThrow { margin-right: 78px; top: -6.5px; }
+      #btnCluster .rowGummy { margin-right: 0px; }
       /* Auto-switch flash: when a dry THROW rolls over to the next
          stocked sprinkle type, the new type's name pops briefly just
-         above the button cluster (right over THROW), then fades.
+         above the THROW button (it lives in THROW's row, so it
+         follows the button), then fades.
          Non-blocking, pointer-events none. */
       #throwFlash { position: absolute; bottom: calc(100% + 8px); right: 0; z-index: 6;
         font-family: Verdana, Geneva, sans-serif; font-size: 12px; font-weight: bold; letter-spacing: 1px;
@@ -270,7 +295,20 @@
         opacity: 0; transition: opacity .22s ease; }
       #throwFlash.show { opacity: 1; }
       @media (prefers-reduced-motion: reduce) { #throwFlash { transition: none; } }
-      @media (max-width: 560px) { #btnCluster .btnRow { gap: 12px; } }
+      @media (max-width: 560px) {
+        #btnCluster .btnRow { gap: 12px; }
+        /* Same layout, phone sizes: PUNCH 62 > THROW 54 > GRENADE 42.
+           THROW centered over PUNCH, GRENADE flush top-right. Same
+           up-shift as desktop: from the cluster's bottom edge, PUNCH
+           center 31px, GRENADE center 161px, plain-stack THROW center
+           101px; the row sits at top: -7px, landing THROW's center at
+           108px — visibly closer to green than to red. */
+        #btnCluster #btnThrow { width: 54px; height: 54px; }
+        #btnCluster #btnGummy { width: 42px; height: 42px; }
+        #btnCluster .rowPunch { margin-right: 62px; }
+        #btnCluster .rowThrow { margin-right: 66px; top: -7px; }
+        #btnCluster .rowGummy { margin-right: 0px; }
+      }
       #btnCluster button small, #healBtns button small, #shieldBtns button small {
         position: absolute; right: -5px; bottom: -5px; z-index: 2;
         min-width: 21px; height: 21px; box-sizing: border-box;
@@ -459,7 +497,7 @@
          right-aligned under the hearts; only shown while the player
          carries a shield (or one is running, badge = seconds left) */
       #shieldBtns { position: absolute; top: calc(152px + env(safe-area-inset-top)); right: calc(9px + env(safe-area-inset-right)); z-index: 14; display: flex; }
-      #btnShield { background-color: #c2185b; background-size: 84%; background-image: url("data:image/png;base64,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"); }
+      #btnShield { background-color: #c2185b; background-size: 84%; background-image: url("data:image/png;base64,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"); }
       #btnShield.active { border-color: #ffd9ec; box-shadow: 0 0 0 2px #ffd9ec, 0 0 16px 4px rgba(255,120,180,.7), inset 0 -7px 0 rgba(0,0,0,.26), inset 0 5px 7px rgba(255,255,255,.38); }
       @media (max-width: 560px) { #questHud { top: calc(152px + env(safe-area-inset-top)); } }
       /* hearts HUD: below the top bar, right side, double size.
@@ -512,10 +550,10 @@
       <div id="banner">PLAZA CLEAR</div>
       <div id="boom">BOOM!</div>
       <div id="btnCluster">
-        <div id="throwFlash"></div>
         <div class="btnRow"><button id="btnSuper" type="button" style="display:none">SUPER</button></div>
-        <div class="btnRow"><button id="btnThrow" type="button">THROW<small id="throwCt">60</small></button><button id="btnGummy" type="button">GUMMY<small id="gummyCt">8</small></button></div>
-        <div class="btnRow"><button id="meleeBtn" type="button">PUNCH</button></div>
+        <div class="btnRow rowGummy"><button id="btnGummy" type="button">GUMMY<small id="gummyCt">8</small></button></div>
+        <div class="btnRow rowThrow"><div id="throwFlash"></div><button id="btnThrow" type="button">THROW<small id="throwCt">60</small></button></div>
+        <div class="btnRow rowPunch"><button id="meleeBtn" type="button">PUNCH</button></div>
       </div>
       <button id="btnShop" type="button" style="display:none">SHOP</button>
       <button id="btnStart" type="button" style="display:none">START NIGHT 2</button>
@@ -1419,7 +1457,8 @@
 
       var player = {
         x: 600, y: 520, r: 7, hp: 100, maxHp: 100,
-        speed: 138, face: -Math.PI / 2, aim: -Math.PI / 2, walkPhase: 0, moving: false, hurtFlash: 0, size: 52
+        speed: 138, face: -Math.PI / 2, aim: -Math.PI / 2, walkPhase: 0, moving: false, hurtFlash: 0, size: 52,
+        airT: 0, airDur: 0, airVx: 0, airVy: 0, airLift: 0, airPeak: 26
       };
       // Sgt. Snap: HQ staff now — stationary at the town hall door.
       // No combat, no collision, never part of the wave; he just
@@ -2633,6 +2672,22 @@
         }
         if (!G || (G.state !== "play" && G.state !== "square" && G.state !== "intro")) { mx = 0; my = 0; }
         if (typeof dlg12 !== "undefined" && dlg12) { mx = 0; my = 0; } // dialogue open: the world waits
+        // Trample bounce: while the player is airborne off a
+        // reindeer charge, the arc carries him — input movement is
+        // suspended mid-flight — and he is controllable again the
+        // moment he lands. No stun timer is ever set on the player:
+        // landing hands control straight back.
+        if (player.airT > 0) {
+          player.airT -= dt;
+          player.x += player.airVx * dt;
+          player.y += player.airVy * dt;
+          player.x = clamp(player.x, BOUNDS.x0 + player.r, BOUNDS.x1 - player.r);
+          player.y = clamp(player.y, BOUNDS.y0 + player.r, BOUNDS.y1 - player.r);
+          var pAirP = 1 - Math.max(0, player.airT) / player.airDur;
+          player.airLift = Math.sin(pAirP * Math.PI) * (player.airPeak || 26);
+          if (player.airT <= 0) { player.airT = 0; player.airLift = 0; collideCircle(player); }
+          mx = 0; my = 0;
+        }
         var len = Math.sqrt(mx * mx + my * my);
         player.moving = len > 0;
         if (len > 0) {
@@ -3481,6 +3536,7 @@
           if (b.fly) bobY -= 24 + Math.sin(elapsed * 6 + b.x) * 4;   // bats ride above their ground point
           if (b.dropT > 0) bobY -= b.dropT * 150;                    // crawlers slide down the tinsel
           if (b.hopLift) bobY -= b.hopLift;                          // snowman hop bounce (shadow stays on the ground)
+          if (b.airLift) bobY -= b.airLift;                          // trample bounce arc (shadow stays on the ground)
           ctx.save();
           ctx.translate(b.x, bobY);
           ctx.rotate(Math.sin(b.wob) * 0.03);
@@ -3542,7 +3598,7 @@
           ctx.fillStyle = "#ffd23f"; ctx.font = "bold 15px Verdana"; ctx.textAlign = "center";
           ctx.fillText("!", b.x, b.y - b.size - 10);
         }
-        if (!b.dead && b.mode === "stunned") {
+        if (!b.dead && (b.mode === "stunned" || (b.stunT || 0) > 0)) {
           ctx.fillStyle = "#ffe27a"; ctx.font = "bold 9px Verdana"; ctx.textAlign = "center";
           ctx.fillText("\u2605 \u2605", b.x, b.y - b.size - 8);
         }
@@ -3754,32 +3810,33 @@
         var size = player.size || 52;
         drawShadow(player.x, player.y, size, "player");
         var bob = player.moving ? -Math.abs(Math.sin(player.walkPhase)) * 1.2 : Math.sin(elapsed * 2.2) * 0.4;
+        var py = player.y + bob - (player.airLift || 0); // trample bounce: the body rides the arc, the shadow stays on the ground point
         player.walkDrawn = false;
         player.swingDrawn = false;
         var idleKey = "pl_" + (player.charKey || "kidshort");
         var walkKey = idleKey + "Walk";
         player.drawnSheet = null;
-        if (swingAnim && drawSwingFrame(player.x, player.y + bob, size)) {
+        if (swingAnim && drawSwingFrame(player.x, py, size)) {
           player.drawnSheet = swingAnim.sheet || "punch";
-        } else if (player.moving && drawWalkFrame(IMG[walkKey], player.x, player.y + bob, size, player.face, 10, player)) {
+        } else if (player.moving && drawWalkFrame(IMG[walkKey], player.x, py, size, player.face, 10, player)) {
           player.drawnSheet = walkKey;
         } else {
-          drawSprite(IMG[idleKey], player.x, player.y + bob, size, player.face);
+          drawSprite(IMG[idleKey], player.x, py, size, player.face);
           player.drawnSheet = idleKey;
         }
         if (!player.swingDrawn && player.hurtFlash > 0) {
-          drawSpriteTint(IMG[idleKey], player.x, player.y + bob, size, player.face, "#ff5040", 0.5);
+          drawSpriteTint(IMG[idleKey], player.x, py, size, player.face, "#ff5040", 0.5);
         }
         // latched teddies ride the legs (12N: no shake-off, they let go on their own timer)
         if (G && G.latches) {
           for (var li = 0; li < G.latches.length; li++) {
-            drawSprite(IMG.foe_teddy, player.x + (li === 0 ? -size * 0.28 : size * 0.28), player.y + 3, 22, Math.PI / 2);
+            drawSprite(IMG.foe_teddy, player.x + (li === 0 ? -size * 0.28 : size * 0.28), player.y - (player.airLift || 0) + 3, 22, Math.PI / 2);
           }
         }
         // gingerbread shield: a translucent bubble around the player;
         // it flashes bright whenever it eats a hit
         if (G && G.shieldT > 0) {
-          var shR = size * 0.8, shCx = player.x, shCy = player.y + bob - size * 0.46;
+          var shR = size * 0.8, shCx = player.x, shCy = py - size * 0.46;
           var shFl = G.shieldFlash > 0 ? Math.min(1, G.shieldFlash / 0.3) : 0;
           ctx.save();
           var shG = ctx.createRadialGradient(shCx, shCy, shR * 0.25, shCx, shCy, shR);
@@ -5707,7 +5764,7 @@
           hidden: !!t.jackbox, mode: t.jackbox ? "hidden" : "chase",
           t: t.jackbox ? rnd12(0.4, 1.2) : rnd12(1, 2.5),
           entryT: t.fly ? 3 : 0,
-          vx: 0, vy: 0, slowT: 0, hitCd: 0, slashT: 0, slashDur: 0.28, slashHitDone: false, dartX: 0, dartY: 0, dartT: 0, phaseT: 0, dartPause: true, dropT: t.crawler ? 0.65 : 0,
+          vx: 0, vy: 0, slowT: 0, hitCd: 0, stunT: 0, airT: 0, airDur: 0, airVx: 0, airVy: 0, airLift: 0, airPeak: 26, airStun: false, slashT: 0, slashDur: 0.28, slashHitDone: false, dartX: 0, dartY: 0, dartT: 0, phaseT: 0, dartPause: true, dropT: t.crawler ? 0.65 : 0,
           lobT: rnd12(1, 2), slamT: 3, slamGo: 0, summonStage: 0, spawnT2: 4,
           hopT: 0, hopPhase: "rest", hops: 0, shotsLeft: 0, hopLift: 0, hopDirX: 0, hopDirY: 1,
           seed: Math.random() * 10, stuckT: 0, pxLast: x, pyLast: y, wp: null,
@@ -5838,6 +5895,26 @@
       function foeContact12(e, dP, extra) {
         if (dP < e.r + player.r + 1 + (extra || 0) && e.hitCd <= 0) { hurtPlayer(e.dmg); e.hitCd = 0.85; }
       }
+      // TRAMPLE BOUNCE: a foe — or the player — launched by a
+      // charging reindeer rides a visible arc, up and away along
+      // the charge direction, on these fields: airT counts the
+      // flight down, airVx/airVy carry the ground track, airLift
+      // is the height the renderer lifts the sprite by (the shadow
+      // stays planted on the ground point, like the snowman's hop
+      // and the thrown gummies). scale < 1 shrinks the ride for
+      // bosses, whose crowd-control resistance shrugs the stun off
+      // entirely. stunAfter is for foes only: it means "the 1s
+      // stun clock starts on LANDING" — any running stun is
+      // cleared at launch, because airborne is flying, not
+      // stunned. The player launches with stunAfter false and is
+      // never stunned at all.
+      function launchBounce12(o, ux, uy, scale, stunAfter) {
+        o.airDur = 0.55; o.airT = o.airDur;
+        o.airVx = ux * 215 * scale; o.airVy = uy * 215 * scale;
+        o.airPeak = 26 * scale; o.airLift = 0;
+        o.airStun = !!stunAfter;
+        if (stunAfter) o.stunT = 0;
+      }
       function updateFoe12(e, dt) {
         var dP = dist(player.x, player.y, e.x, e.y);
         e.wob += dt * 7;
@@ -5848,6 +5925,38 @@
         var spd = e.speed * (e.slowT > 0 ? 0.6 : 1);
         e.moving = false;
         if (e.dropT > 0) { e.dropT -= dt; return; }
+        // AIRBORNE (trample bounce): the arc carries the foe — no
+        // behavior, no attacks, and NO stun yet: it is flying, not
+        // stunned. The 1-second stun clock starts on LANDING, with
+        // the star burst, the same presentation as the old contact
+        // stun. Landing re-runs collideCircle, so the flight can
+        // never set a foe down inside a building or off the map,
+        // and the foe's own mode timer does not tick mid-flight
+        // (every behavior branch below ticks its own e.t), so it
+        // resumes exactly where it left off — then serves its stun.
+        if (e.airT > 0) {
+          e.airT -= dt;
+          e.x += e.airVx * dt; e.y += e.airVy * dt;
+          e.x = clamp(e.x, BOUNDS.x0 + e.r, BOUNDS.x1 - e.r);
+          e.y = clamp(e.y, BOUNDS.y0 + e.r, BOUNDS.y1 - e.r);
+          var airP = 1 - Math.max(0, e.airT) / e.airDur;
+          e.airLift = Math.sin(airP * Math.PI) * (e.airPeak || 26);
+          e.moving = true;
+          if (e.airT <= 0) {
+            e.airT = 0; e.airLift = 0;
+            collideCircle(e);
+            if (e.airStun) { e.airStun = false; e.stunT = 1; burst(e.x, e.y - 10, "#ffe27a", 6); }
+          }
+          return;
+        }
+        // TRAMPLE STUN (from a charging reindeer): the foe stands
+        // where it was shoved and does nothing — no moving, no
+        // attacking — until the second is served. Its mode timer is
+        // NOT decremented while stunned (every behavior branch below
+        // ticks its own e.t), so it resumes exactly where it left
+        // off. Stars draw in the foe renderer while stunT > 0, the
+        // same presentation as the reindeer's obstacle stun.
+        if (e.stunT > 0) { e.stunT -= dt; e.moving = false; return; }
 
         if (e.jackbox) {
           e.t -= dt;
@@ -5896,7 +6005,40 @@
             if (moved < 300 * dt * 0.35 || e.x <= BOUNDS.x0 + e.r + 1 || e.x >= BOUNDS.x1 - e.r - 1 || e.y <= BOUNDS.y0 + e.r + 1 || e.y >= BOUNDS.y1 - e.r - 1) {
               e.mode = "stunned"; e.t = 2.2; burst(e.x, e.y - 10, "#ffe27a", 8);
             }
-            if (dP < e.r + player.r + 4 && e.hitCd <= 0) { hurtPlayer(e.dmg, true); e.hitCd = 1; }
+            if (dP < e.r + player.r + 4 && e.hitCd <= 0) {
+              hurtPlayer(e.dmg, true); e.hitCd = 1;
+              // The player BOUNCES off the charge too, on the same
+              // arc as a trampled foe — launched up and away along
+              // the charge direction — but with NO stun: control
+              // returns the moment he lands. The damage is whatever
+              // hurtPlayer already did (bubble, hurt flash, the
+              // Roadkill charge-hit flag); this only adds the ride.
+              var pm = Math.sqrt(e.vx * e.vx + e.vy * e.vy) || 1;
+              launchBounce12(player, e.vx / pm, e.vy / pm, 1, false);
+            }
+            // TRAMPLE BOUNCE: while galloping (charge mode only —
+            // never while walking or telegraphing), any other foe
+            // whose body intersects the reindeer's BOUNCES off it:
+            // launched up and away along the charge direction on a
+            // visible arc, and its 1-second stun starts when it
+            // LANDS, not on contact (see launchBounce12 and the
+            // airborne step in updateFoe12). Pushback + stun only,
+            // NO damage. Bosses bounce at reduced strength and
+            // shrug off the stun, the same crowd-control resistance
+            // they have to punch knockback in damageFoe. Bats are
+            // airborne — a ground charge passes under them — and a
+            // foe already mid-bounce cannot be re-launched.
+            if (e.mode === "charge") {
+              var cm = Math.sqrt(e.vx * e.vx + e.vy * e.vy) || 1;
+              var cux = e.vx / cm, cuy = e.vy / cm;
+              for (var ti = 0; ti < bears.length; ti++) {
+                var o = bears[ti];
+                if (o === e || o.dead || o.hidden || o.fly || (o.dropT && o.dropT > 0) || (o.airT && o.airT > 0)) continue;
+                var td = dist(e.x, e.y, o.x, o.y);
+                if (td >= e.r + o.r + 2) continue;
+                launchBounce12(o, cux, cuy, o.boss ? 0.35 : 1, !o.boss);
+              }
+            }
             if (e.t <= 0 && e.mode === "charge") { e.mode = "chase"; e.t = 1.2; }
           } else if (e.mode === "stunned") {
             if (e.t <= 0) { e.mode = "chase"; e.t = 0.8; }
@@ -6180,6 +6322,60 @@
         // wedged somewhere the line test read as clear
         stuckBackstop12(e, dt, spd, dP);
       }
+      // ---------- foe-vs-foe bodies ----------
+      // Living foes are solid circles. When two overlap, they push
+      // apart along the line between them, the correction split by
+      // mass (radius^2; bosses count 12x, so a zombie barely nudges
+      // a boss or the polar bear while the bear shoves elves aside).
+      // Pushes are accumulated for the whole horde first, then
+      // applied with a per-foe per-frame cap (7 units) so a packed
+      // wave settles over a few frames instead of jittering or
+      // exploding apart. Every moved foe is re-run through
+      // collideCircle, so separation can never shove a foe inside a
+      // building or off the map. This is foe-vs-foe ONLY: it never
+      // touches the player, so a teddy still walks straight in and
+      // latches exactly as before. Skipped pairs: dead foes, hidden
+      // jacks (still in the box), crawlers still dropping in, bats
+      // (airborne — they have no ground body), foes mid-bounce off
+      // a trample (airborne until they land), and any pair
+      // involving a reindeer mid-CHARGE, whose contacts belong to
+      // the trample in the charger branch instead.
+      function foeMass12(e) { return e.r * e.r * (e.boss ? 12 : 1); }
+      function separateFoes12() {
+        var n = bears.length, i, j;
+        for (i = 0; i < n; i++) { bears[i]._sx = 0; bears[i]._sy = 0; }
+        for (i = 0; i < n; i++) {
+          var A = bears[i];
+          if (A.dead || A.hidden || A.fly || (A.dropT && A.dropT > 0) || (A.airT && A.airT > 0)) continue;
+          if (A.charger && A.mode === "charge") continue;
+          for (j = i + 1; j < n; j++) {
+            var B = bears[j];
+            if (B.dead || B.hidden || B.fly || (B.dropT && B.dropT > 0) || (B.airT && B.airT > 0)) continue;
+            if (B.charger && B.mode === "charge") continue;
+            var dx = B.x - A.x, dy = B.y - A.y;
+            var min = A.r + B.r;
+            var d2 = dx * dx + dy * dy;
+            if (d2 >= min * min) continue;
+            var d = Math.sqrt(d2), ux, uy, ov;
+            if (d < 0.01) { // stacked on the exact same spot: split along a stable per-pair angle
+              var pa = ((i * 37 + j * 91) % 628) / 100;
+              ux = Math.cos(pa); uy = Math.sin(pa); ov = min * 0.5;
+            } else { ux = dx / d; uy = dy / d; ov = min - d; }
+            var ma = foeMass12(A), mb = foeMass12(B), mt = ma + mb;
+            var pushA = ov * (mb / mt), pushB = ov * (ma / mt);
+            A._sx -= ux * pushA; A._sy -= uy * pushA;
+            B._sx += ux * pushB; B._sy += uy * pushB;
+          }
+        }
+        for (i = 0; i < n; i++) {
+          var e = bears[i];
+          if (!e._sx && !e._sy) continue;
+          var m2 = Math.sqrt(e._sx * e._sx + e._sy * e._sy);
+          var s = m2 > 7 ? 7 / m2 : 1; // per-frame correction cap
+          e.x += e._sx * s; e.y += e._sy * s;
+          collideCircle(e);
+        }
+      }
       function jcFoes(dt) {
         for (var k = bears.length - 1; k >= 0; k--) {
           var b = bears[k];
@@ -6192,6 +6388,7 @@
           }
           if (G && (G.state === "play" || G.state === "intro")) updateFoe12(b, dt);
         }
+        if (G && (G.state === "play" || G.state === "intro")) separateFoes12();
       }
 
       // ---------- projectiles, drops, hazards ----------
