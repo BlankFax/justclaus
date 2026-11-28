@@ -286,7 +286,7 @@
          title stays whole and centered, no letterbox. The frame is
          sized from 100dvh, so this tracks the live visible viewport
          (rotation, mobile URL bar show/hide) with no fixed size. */
-      #titleScr::before { content: ""; position: absolute; inset: 0; background: url("assets/title.jpg") center / cover no-repeat; filter: blur(26px) brightness(.5) saturate(1.15); transform: scale(1.18); opacity: 0; }
+      #titleScr::before { content: ""; position: absolute; inset: 0; background: url("/play/assets/title.jpg") center / cover no-repeat; filter: blur(26px) brightness(.5) saturate(1.15); transform: scale(1.18); opacity: 0; }
       #titleScr img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 50%; display: block; }
       /* Wide/landscape (PC mode): keep the centered-title treatment -
          the full poster contained over the blurred backdrop. */
@@ -463,7 +463,7 @@
       <button id="btnShop" type="button" style="display:none">SHOP</button>
       <button id="btnStart" type="button" style="display:none">START NIGHT 2</button>
       <div id="bossBar" style="display:none"><div id="bossBarName">BOSS</div><div id="bossBarOuter"><div id="bossBarFill"></div></div></div>
-      <div id="titleScr" class="jc-loading"><img id="titlePoster" src="assets/title.jpg" alt="Just Claus - 12 Nights"><div class="scrim"></div><div id="titleLoad" role="progressbar" aria-label="Loading game assets" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div id="titleLoadLabel">LOADING&hellip; <span id="titleLoadPct">0%</span></div><div id="titleLoadTrack"><div id="titleLoadFill"></div></div></div><div id="titleMenu"><button id="btnContinue" type="button" style="display:none">CONTINUE</button><button id="btnNewGame" type="button" style="display:none">NEW GAME</button><button id="btnTitleStart" type="button">START</button><button id="btnEnterCode" type="button">ENTER CODE</button></div><div id="titleTapHint" style="display:none"></div></div>
+      <div id="titleScr" class="jc-loading"><img id="titlePoster" src="/play/assets/title.jpg" alt="Just Claus - 12 Nights"><div class="scrim"></div><div id="titleLoad" role="progressbar" aria-label="Loading game assets" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div id="titleLoadLabel">LOADING&hellip; <span id="titleLoadPct">0%</span></div><div id="titleLoadTrack"><div id="titleLoadFill"></div></div></div><div id="titleMenu"><button id="btnContinue" type="button" style="display:none">CONTINUE</button><button id="btnNewGame" type="button" style="display:none">NEW GAME</button><button id="btnTitleStart" type="button">START</button><button id="btnEnterCode" type="button">ENTER CODE</button></div><div id="titleTapHint" style="display:none"></div></div>
       <div class="jcpanel" id="charselect" style="display:none">
         <h2>CHOOSE YOUR FIGHTER</h2>
         <div class="sub">Everyone hits the same. Unlocks just widen the toybox.</div>
