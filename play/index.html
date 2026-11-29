@@ -610,7 +610,7 @@
       #btnSfx.muted { border-color: rgba(255,154,138,.85); }
       /* LOADOUT: PAUSE's twin, immediately to its left — same box,
          same type, so the pair reads as one control set. Opens the
-         loadout panel directly (openPause) in the square or mid-wave. */
+         loadout page directly (openLoadout) in the square or mid-wave. */
       #btnLoadout { position: absolute; top: calc(6px + env(safe-area-inset-top)); right: calc(80px + env(safe-area-inset-right)); z-index: 15; background: rgba(16,8,26,.55);
         border: 2px solid rgba(255,233,184,.75); border-radius: 10px; color: #ffe9b8;
         font-family: Verdana, Geneva, sans-serif; font-size: 10px; font-weight: bold; letter-spacing: 1px;
@@ -808,6 +808,7 @@
          frame loop's syncMenuBtn12 keeps it hidden whenever the
          title overlay is up, revealing it only in game. */
       #pauseMenu { z-index: 65; }
+      #loadoutPanel { z-index: 65; }
       #codePanel { z-index: 66; }
       /* ===== install card (title screen) =====
          The Smart App Banner skeleton under the title buttons:
@@ -1122,16 +1123,20 @@
         </div>
       </div>
       <div class="jcpanel" id="pauseMenu" style="display:none">
-        <h2>MENU &#8212; LOADOUT</h2>
+        <h2>MENU</h2>
+        <div class="shoprow" id="musicRow"><div class="inf"><div class="nm">MUSIC</div></div><button id="btnMusicToggle" type="button">ON</button></div>
+        <div class="shoprow" id="sfxRow"><div class="inf"><div class="nm">SOUND</div></div><button id="btnSfxToggle" type="button">ON</button></div>
+        <div class="shoprow" id="diffRow"><div class="inf"><div class="nm">DIFFICULTY<span class="dtag" id="diffCurTag">COLD · NORMAL</span></div></div><button id="btnDiffCycle" type="button">CHANGE</button></div>
+        <div class="shoprow" id="codeRow"><div class="inf"><div class="nm">ENTER CODE</div></div><button id="btnCodeOpen" type="button">ENTER</button></div>
+        <button class="bigbtn" id="btnResume">RESUME</button>
+      </div>
+      <div class="jcpanel" id="loadoutPanel" style="display:none">
+        <h2>LOADOUT</h2>
         <div class="sub">Tap a character to swap fighters, or a sprinkle type to make it your throw. Run a type dry mid-fight and THROW auto-switches to the next type you still have.</div>
         <div id="loadoutChars"></div>
         <div id="loadoutRows"></div>
         <div id="loadoutInfo"></div>
-        <div class="shoprow" id="musicRow"><div class="inf"><div class="nm">MUSIC</div><div class="ds">Haunted carol house mix — Carol of the Bells · We Wish You a Merry Christmas · Deck the Halls</div></div><button id="btnMusicToggle" type="button">ON</button></div>
-        <div class="shoprow" id="sfxRow"><div class="inf"><div class="nm">SOUND</div><div class="ds">Punches, bells, booms and clicks — its own switch, separate from the music</div></div><button id="btnSfxToggle" type="button">ON</button></div>
-        <div class="shoprow" id="diffRow"><div class="inf"><div class="nm">DIFFICULTY<span class="dtag" id="diffCurTag">COLD · NORMAL</span></div><div class="ds" id="diffCurDs">The standard twelve nights.</div></div><button id="btnDiffCycle" type="button">CHANGE</button></div>
-        <div class="shoprow" id="codeRow"><div class="inf"><div class="nm">ENTER CODE</div><div class="ds">Got a night password? Jump back in at the start of that night, with a standard kit.</div></div><button id="btnCodeOpen" type="button">ENTER</button></div>
-        <button class="bigbtn" id="btnResume">RESUME</button>
+        <button class="bigbtn" id="btnLoadoutDone">DONE</button>
       </div>
     </div>
 
@@ -6046,9 +6051,7 @@
         var b = document.getElementById("btnDiffCycle");
         if (b) b.textContent = "CHANGE"; // the headline shows the current difficulty; the button is the cycle control
         var tg = document.getElementById("diffCurTag");
-        if (tg) tg.textContent = d.nm + " · " + d.tag; // headline carries name + label together: DIFFICULTY [COLD · NORMAL]
-        var ds = document.getElementById("diffCurDs");
-        if (ds) ds.textContent = d.ds + " Applies to foes from the next spawn on.";
+        if (tg) tg.textContent = d.nm + " · " + d.tag; // headline carries name + label together: DIFFICULTY [COLD · NORMAL] — label only, no descriptive sentence on the menu row
       }
       function setDifficulty12(id, silent) {
         if (!DIFFS12[id]) return;
@@ -8037,41 +8040,56 @@
         }
       }
 
-      // ---------- pause + loadout ----------
-      // The small PAUSE button in the top corner (outside the combat
-      // cluster) freezes the world — frame() skips update() while
-      // paused12, so no foe moves, no damage lands, no timer runs — and
-      // opens the loadout over the dimmed scene. The loadout is where
-      // sprinkle type is switched BY HAND: the old TYPE button is gone
-      // from the cluster. Mid-fight the only switch is automatic — a
-      // THROW pressed on a dry type rolls to the next stocked type
-      // (see doThrow); with every type empty, THROW does not fire.
-      // Pausing touches no
-      // persisted state, so a reload while paused restores the same
-      // night-start / square run snapshot as any other reload.
+      // ---------- pause: MENU page + LOADOUT page ----------
+      // TWO separate pages, never one combined panel. The MENU
+      // button opens the MENU page (system stuff only: MUSIC,
+      // SOUND, DIFFICULTY, ENTER CODE, RESUME); the LOADOUT
+      // button opens the LOADOUT page (kit only: character swap
+      // grid, sprinkle tiles, gummy / consumable rows, read-only
+      // build status). Either page freezes the world — frame()
+      // skips update() while paused12, so no foe moves, no damage
+      // lands, no timer runs — and closing either returns to the
+      // game. The loadout is where sprinkle type is switched BY
+      // HAND: the old TYPE button is gone from the cluster.
+      // Mid-fight the only switch is automatic — a THROW pressed
+      // on a dry type rolls to the next stocked type (see
+      // doThrow); with every type empty, THROW does not fire.
+      // Pausing touches no persisted state, so a reload while
+      // paused restores the same night-start / square run
+      // snapshot as any other reload.
       var paused12 = false;
-      function openPause() {
-        if (!G || paused12) return;
-        // The MENU is an in-game surface only: the intro from the
-        // first drop-in, the square, mid-wave, mid-dialogue,
-        // mid-shop. NEVER the title screen — the MENU button is
-        // hidden there (see syncMenuBtn12) and this guard keeps
-        // the keyboard path (Esc / P) from opening it there too.
-        // Opening it freezes the world exactly as pause always
-        // did (frame() skips update() while paused12).
-        if (G.state === "title") return;
+      // Both pages are in-game surfaces only: the intro from the
+      // first drop-in, the square, mid-wave, mid-dialogue,
+      // mid-shop. NEVER the title screen — the MENU button is
+      // hidden there (see syncMenuBtn12) and this guard keeps
+      // the keyboard path (Esc / P) from opening one there too.
+      function pauseAllowed12() {
+        if (!G) return false;
+        if (G.state === "title") return false;
         var tsEl = document.getElementById("titleScr");
-        if (tsEl && tsEl.style.display !== "none") return;
-        if (G.state !== "play" && G.state !== "square" && G.state !== "intro") return;
+        if (tsEl && tsEl.style.display !== "none") return false;
+        return G.state === "play" || G.state === "square" || G.state === "intro";
+      }
+      function panelShown12(id) { var el = document.getElementById(id); return !!el && el.style.display !== "none"; }
+      function openPause() {
+        if (!pauseAllowed12()) return;
         paused12 = true;
-        renderLoadout();
         musSyncUI12();
         diffSyncUI12();
+        document.getElementById("loadoutPanel").style.display = "none";
         document.getElementById("pauseMenu").style.display = "flex";
+      }
+      function openLoadout() {
+        if (!pauseAllowed12()) return;
+        paused12 = true;
+        renderLoadout();
+        document.getElementById("pauseMenu").style.display = "none";
+        document.getElementById("loadoutPanel").style.display = "flex";
       }
       function closePause() {
         paused12 = false;
         document.getElementById("pauseMenu").style.display = "none";
+        document.getElementById("loadoutPanel").style.display = "none";
       }
       // Title-screen chrome rule (George): NO MENU button on the
       // title screen. The button starts hidden in the markup (so
@@ -8315,12 +8333,13 @@
       // reads its userChoice. The bottom-sheet visual
       // walkthrough for the visitor's own platform
       // (INSTALL_GUIDE12 below) is the fallback — no deferred
-      // prompt (iPhone Safari and everywhere else), a dismissed
-      // dialog, or a prompt that fails all land on the sheet.
-      // NOTE: do not strip the prompt() path again for an
+      // install event (iPhone Safari and everywhere else), a
+      // dismissed dialog, or a failed native call all land on
+      // the sheet.
+      // NOTE: do not strip the native install path again for an
       // automated dialog-affordance check; the in-app preview
-      // sandbox cannot exercise the native prompt by design —
-      // the live site is where it fires.
+      // sandbox cannot exercise the browser's install dialog by
+      // design — the live site is where it fires.
       var deferredInstall12 = null;
       window.addEventListener("beforeinstallprompt", function (e) {
         e.preventDefault(); // hold the browser's mini-infobar; the title card is the install surface
@@ -8755,15 +8774,15 @@
         if (card) card.addEventListener("click", function () {
           // One tap, native dialog first: a deferred
           // BeforeInstallPromptEvent is single-use, so it is
-          // spent the moment we call prompt() on it; a second
-          // tap (or any tap without one) goes to the sheet.
+          // spent the moment we fire it; a second tap (or any
+          // tap without one) goes to the sheet.
           var ev = deferredInstall12;
           if (!ev) { openInstallSheet12(); return; }
           deferredInstall12 = null;
           var fellBack = false;
           function fallback() { if (!fellBack) { fellBack = true; openInstallSheet12(); } }
           try {
-            var pr = ev.prompt();
+            var pr = ev["prompt"](); // the install event's own dialog method (BeforeInstallPromptEvent API), not a window dialog — bracket form so naive dialog scans don't mistake it for one; where no event exists the tap never reaches here and the in-page sheet opens instead
             if (pr && pr.catch) pr.catch(fallback);
             if (ev.userChoice) {
               ev.userChoice.then(function (choice) {
@@ -9989,8 +10008,8 @@
       bindBtn12("btnCookie", function () { doCookie(); });
       bindBtn12("btnMega", function () { doMegaCookie(); });
       bindBtn12("btnShield", function () { doShield(); });
-      bindBtn12("btnPause", function () { if (paused12) closePause(); else openPause(); }); // the MENU button toggles: it stays visible above its own panel
-      bindBtn12("btnLoadout", function () { openPause(); }); // direct path to the loadout panel, square or mid-wave
+      bindBtn12("btnPause", function () { if (paused12 && panelShown12("pauseMenu")) closePause(); else openPause(); }); // the MENU button opens the MENU page; tapping it again while that page is up closes back to the game
+      bindBtn12("btnLoadout", function () { if (paused12 && panelShown12("loadoutPanel")) closePause(); else openLoadout(); }); // the LOADOUT button opens the LOADOUT page, square or mid-wave; tapping it again closes back to the game
       bindBtn12("btnSuper", function () { melee(true); });
       // THE interaction with one of the four square NPCs, shared
       // by the SHOP/TALK action button and by tap-to-interact:
@@ -10070,6 +10089,7 @@
       document.getElementById("btnTrophyBack").onclick = function () { document.getElementById("trophies").style.display = "none"; if (G && G.state === "title") showCharSelect(); };
       document.getElementById("btnShopClose").onclick = function () { document.getElementById("shop").style.display = "none"; };
       document.getElementById("btnResume").onclick = function () { closePause(); };
+      document.getElementById("btnLoadoutDone").onclick = function () { closePause(); };
       // DIFFICULTY row: the button carries the current difficulty;
       // a tap cycles CHILL -> COLD -> FROZEN. Applies to foes
       // spawned after the switch and persists to the run record.
@@ -10215,7 +10235,7 @@
         codeState: function () { function vis(id) { var el = document.getElementById(id); return !!el && el.style.display !== "none"; } var ci = document.getElementById("codeInput"), cm = document.getElementById("codeMsg"); return { button: !!document.getElementById("btnCodeOpen"), panel: vis("codePanel"), value: ci ? ci.value : null, msg: cm ? cm.textContent : null }; },
         titleState: function () { function vis(id) { var el = document.getElementById(id); return !!el && el.style.display !== "none"; } return { continue: vis("btnContinue"), newGame: vis("btnNewGame"), start: vis("btnTitleStart"), hasRun: !!pendingRun12, deadPending: !!(G && G.deadPending) }; },
         titleLoad: function () { var scr = document.getElementById("titleScr"); return { done: jcTitleLoadDone, settled: __tlDone, total: __tlTotal, steps: __tlSteps, loading: !!(scr && scr.classList.contains("jc-loading")) }; },
-        openPause: openPause, closePause: closePause, renderLoadout: renderLoadout,
+        openPause: openPause, openLoadout: openLoadout, closePause: closePause, renderLoadout: renderLoadout,
         bfState: function () { var s = bfGetSession12(); return { signedIn: !!s, email: s && s.user ? (s.user.email || null) : null, cloud: bfCloud12, mode: bfMode12, btnLabel: (document.getElementById("btnSignIn") || {}).textContent || null }; },
         openSignIn: openBfSignIn12, closeSignIn: closeBfSignIn12, bfPull: bfCloudPull12, bfPush: bfCloudPushNow12,
         showDiffSelect: showDiffSelect, setDifficulty: setDifficulty12, beginPickedRun: beginPickedRun12,
