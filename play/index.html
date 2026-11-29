@@ -611,7 +611,7 @@
       /* LOADOUT: PAUSE's twin, immediately to its left — same box,
          same type, so the pair reads as one control set. Opens the
          loadout page directly (openLoadout) in the square or mid-wave. */
-      #btnLoadout { position: absolute; top: calc(6px + env(safe-area-inset-top)); right: calc(80px + env(safe-area-inset-right)); z-index: 15; background: rgba(16,8,26,.55);
+      #btnLoadout { position: absolute; top: calc(6px + env(safe-area-inset-top)); right: calc(80px + env(safe-area-inset-right)); z-index: 26; background: rgba(16,8,26,.55);
         border: 2px solid rgba(255,233,184,.75); border-radius: 10px; color: #ffe9b8;
         font-family: Verdana, Geneva, sans-serif; font-size: 10px; font-weight: bold; letter-spacing: 1px;
         padding: 5px 10px; cursor: pointer; touch-action: manipulation; }
@@ -774,6 +774,14 @@
       #dlgHint { text-align: right; font-size: 8px; color: #ffd76e; margin-top: 6px; letter-spacing: .08em; line-height: 1.5; }
       /* loadout character swap grid */
       #loadoutChars { display: grid; grid-template-columns: repeat(auto-fill, minmax(66px, 1fr)); gap: 6px; margin: 4px 0 12px; max-height: 196px; overflow-y: auto; }
+      /* loadout page layout: the kit sections (sprinkle tiles,
+         gummy/consumable rows, status block) run down the left in
+         their standing order; CHARACTER SELECT stands at the
+         bottom right of the page. On a narrow screen it wraps
+         below the kit, still right-aligned. */
+      #loadoutMain { display: flex; flex-wrap: wrap; gap: 10px 18px; width: min(96%, 920px); align-items: stretch; }
+      #loadoutLeft { flex: 1 1 340px; min-width: min(320px, 100%); }
+      #loadoutMain #loadoutChars { flex: 0 1 320px; width: 320px; max-width: 100%; margin-left: auto; align-self: flex-end; }
       .charcell { background: rgba(255,255,255,.06); border: 2px solid rgba(255,233,184,.25); border-radius: 10px; padding: 4px 2px 5px; text-align: center; cursor: pointer; }
       .charcell canvas.portrait { width: 44px; height: 44px; image-rendering: pixelated; }
       .charcell .nm { font-size: 9px; font-weight: bold; color: #ffe9b8; line-height: 1.2; }
@@ -1133,9 +1141,13 @@
       <div class="jcpanel" id="loadoutPanel" style="display:none">
         <h2>LOADOUT</h2>
         <div class="sub">Tap a character to swap fighters, or a sprinkle type to make it your throw. Run a type dry mid-fight and THROW auto-switches to the next type you still have.</div>
-        <div id="loadoutChars"></div>
-        <div id="loadoutRows"></div>
-        <div id="loadoutInfo"></div>
+        <div id="loadoutMain">
+          <div id="loadoutLeft">
+            <div id="loadoutRows"></div>
+            <div id="loadoutInfo"></div>
+          </div>
+          <div id="loadoutChars"></div>
+        </div>
         <button class="bigbtn" id="btnLoadoutDone">DONE</button>
       </div>
     </div>
@@ -6151,6 +6163,7 @@
         G.superUnlocked = !!SAVE.super || N >= 7; // run-level only: SAVE.super is never granted by a jump
         G.introPending = false; G.intro = null; // Snap's quest + sprinkle grant count as done
         G.storySeen = {}; for (var sn = 1; sn < N; sn++) G.storySeen[sn] = 1;
+        G.loadoutTaught = N > 2; // a Night 2 code start lands in the Day 2 square untaught: Snap's lesson still plays
         if (N >= 8) player.maxHp += 1; // the kit's bought heart: this run only, SAVE.mega untouched
         player.hp = player.maxHp;
         G.night = N - 1; G.wave = 0;
@@ -6202,7 +6215,7 @@
               btns: G.btns ? { cookie: !!G.btns.cookie, throw: !!G.btns.throw, gummy: !!G.btns.gummy, punch: G.btns.punch !== false } : { cookie: true, throw: true, gummy: true, punch: true },
               btnSeen: {},
               ownTypes: {}, held: {},
-              introPending: false, storySeen: {} };
+              introPending: false, storySeen: {}, loadoutTaught: !!G.loadoutTaught };
             if (G.storySeen) for (var ks in G.storySeen) snap.storySeen[ks] = G.storySeen[ks];
             snap.kos = {}; if (G.kos) for (var kko in G.kos) snap.kos[kko] = G.kos[kko];
             for (var k in G.picks) snap.picks[k] = G.picks[k];
@@ -6401,7 +6414,7 @@
           picks: {}, sprinkleTier: 0, grenadeTier: 1, snapTier: 0,
           superUnlocked: !!SAVE.super, superCd: 0,
           btns: { punch: true, cookie: true, throw: true, gummy: true },
-          introPending: false, intro: null, storySeen: {}, difficulty: pendingDiff12 || "cold",
+          introPending: false, intro: null, storySeen: {}, loadoutTaught: false, difficulty: pendingDiff12 || "cold",
           sellersUsed: {}, snapshot: null, nt: null,
           latches: [], dotAcc: 0, kos: {},
           comp: charId === "gbduo" ? { x: 560, y: 530, face: Math.PI / 2, cd: 0, punchT: 0, moving: false } : null,
@@ -6423,6 +6436,7 @@
         G.snapshot.introPending = !!G.introPending;
         G.snapshot.difficulty = G.difficulty || "cold"; // difficulty rides the snapshot, so RESTART DAY / night restores keep it
         G.snapshot.storySeen = {}; if (G.storySeen) for (var k3 in G.storySeen) G.snapshot.storySeen[k3] = G.storySeen[k3];
+        G.snapshot.loadoutTaught = !!G.loadoutTaught;
         G.snapshot.kos = {}; if (G.kos) for (var kk in G.kos) G.snapshot.kos[kk] = G.kos[kk]; // knockout tally rides the snapshot like the rest of the run
       }
       function restoreSnapshot() {
@@ -6455,6 +6469,7 @@
         G.introPending = !!s.introPending;
         G.difficulty = s.difficulty || G.difficulty || "cold"; pendingDiff12 = G.difficulty; // records written before difficulty existed restore as COLD
         G.storySeen = {}; if (s.storySeen) for (var k3 in s.storySeen) G.storySeen[k3] = s.storySeen[k3];
+        G.loadoutTaught = s.loadoutTaught !== undefined ? !!s.loadoutTaught : (s.night >= 2); // records written before the lesson existed: past Day 2 counts as taught
         G.kos = {}; if (s.kos) for (var kk2 in s.kos) G.kos[kk2] = s.kos[kk2]; // records written before the tally existed restore from zero
         G.intro = null;
       }
@@ -9969,8 +9984,14 @@
       // persists before the first line shows, so death /
       // Continue / reload never replays one.
       var BEAT_WHO12 = { "THE BAKER": "baker", "CANDYMAN": "pepper", "THE FARMER": "farmer", "SGT. SNAP": "snap" };
+      // Day 2, first thing: Snap teaches the LOADOUT page. One-time
+      // per run (G.loadoutTaught), carried by Snap's "!" ahead of
+      // that morning's between-night beat — the queued beat is not
+      // dropped, it takes the "!" once the lesson has played.
+      var TEACH_BEAT12 = { who: "SGT. SNAP", teach: true, lines: ["One more thing before tonight, soldier.", "See the LOADOUT button next to MENU? That's your kit. You can change your fighter there, and pick which sprinkles you're throwing.", "Check it before you start a night. Dismissed."] };
       function pendingBeat12() {
         if (!G || G.state !== "square") return null;
+        if (G.night === 1 && !G.loadoutTaught) return TEACH_BEAT12;
         var b = STORY_BEATS12[G.night];
         if (!b) return null;
         if (!G.storySeen) G.storySeen = {};
@@ -9984,7 +10005,7 @@
       function playStoryBeat12() {
         var b = pendingBeat12();
         if (!b) return false;
-        G.storySeen[G.night] = 1;
+        if (b.teach) G.loadoutTaught = true; else G.storySeen[G.night] = 1;
         persistRun12("square"); // marked seen before it plays: never replayed
         showDialogue12(b.who, b.lines, null);
         return true;
@@ -10008,8 +10029,28 @@
       bindBtn12("btnCookie", function () { doCookie(); });
       bindBtn12("btnMega", function () { doMegaCookie(); });
       bindBtn12("btnShield", function () { doShield(); });
-      bindBtn12("btnPause", function () { if (paused12 && panelShown12("pauseMenu")) closePause(); else openPause(); }); // the MENU button opens the MENU page; tapping it again while that page is up closes back to the game
-      bindBtn12("btnLoadout", function () { if (paused12 && panelShown12("loadoutPanel")) closePause(); else openLoadout(); }); // the LOADOUT button opens the LOADOUT page, square or mid-wave; tapping it again closes back to the game
+      // MENU + LOADOUT are TOGGLES, so they are wired like the
+      // music / sfx toggles below — a plain click that fires
+      // exactly once per tap, plus a touchstart that only keeps
+      // the tap from leaking into the handlers underneath. They
+      // must NEVER go through bindBtn12: it runs its handler on
+      // BOTH pointerdown and touchstart, so one phone tap fired
+      // the toggle twice — the page opened and closed again in
+      // the same touch, and the buttons read as completely dead
+      // before and during the cookie quest (a mouse sends only
+      // pointerdown, which is why desktop checks kept passing).
+      (function () {
+        var mp = document.getElementById("btnPause");
+        if (mp) {
+          mp.addEventListener("click", function (e) { e.stopPropagation(); if (paused12 && panelShown12("pauseMenu")) closePause(); else openPause(); }); // the MENU button opens the MENU page; tapping it again while that page is up closes back to the game
+          mp.addEventListener("touchstart", function (e) { e.stopPropagation(); }, { passive: true });
+        }
+        var lp = document.getElementById("btnLoadout");
+        if (lp) {
+          lp.addEventListener("click", function (e) { e.stopPropagation(); if (paused12 && panelShown12("loadoutPanel")) closePause(); else openLoadout(); }); // the LOADOUT button opens the LOADOUT page, square or mid-wave; tapping it again closes back to the game
+          lp.addEventListener("touchstart", function (e) { e.stopPropagation(); }, { passive: true });
+        }
+      })();
       bindBtn12("btnSuper", function () { melee(true); });
       // THE interaction with one of the four square NPCs, shared
       // by the SHOP/TALK action button and by tap-to-interact:
