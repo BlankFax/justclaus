@@ -17,7 +17,7 @@ on:
       - ".github/workflows/itch.yml"
 
 env:
-  ITCH_TARGET: blank-fax/just-claus-12-nights:html5
+  ITCH_TARGET: blank-fax/justclaus:html5
 
 jobs:
   publish:
