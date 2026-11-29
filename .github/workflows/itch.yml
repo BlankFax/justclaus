@@ -1,0 +1,50 @@
+name: Publish to itch.io
+
+# Pushes the /play build to itch.io with butler whenever the game changes.
+# One-time setup (repo Settings > Secrets and variables > Actions):
+#   BUTLER_API_KEY = an API key from itch.io (User settings > API keys)
+# The itch project itself must already exist (created once in the dashboard).
+# If the secret is missing the run quietly skips instead of failing.
+# If the project slug ever differs, change ITCH_TARGET below.
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "play/**"
+      - "tools/itch_transform.py"
+      - ".github/workflows/itch.yml"
+
+env:
+  ITCH_TARGET: blank-fax/just-claus-12-nights:html5
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check for itch API key
+        id: keycheck
+        env:
+          KEY: ${{ secrets.BUTLER_API_KEY }}
+        run: |
+          if [ -n "$KEY" ]; then echo "ready=true" >> "$GITHUB_OUTPUT"; else echo "ready=false" >> "$GITHUB_OUTPUT"; echo "BUTLER_API_KEY secret not set yet - skipping itch publish."; fi
+
+      - name: Build itch package
+        if: steps.keycheck.outputs.ready == 'true'
+        run: python3 tools/itch_transform.py play itch-build just-claus-12-nights-itch.zip
+
+      - name: Install butler
+        if: steps.keycheck.outputs.ready == 'true'
+        run: |
+          curl -sL -o butler.zip "https://broth.itch.zone/butler/linux-amd64/LATEST/archive/default"
+          unzip -o -q butler.zip -d butler-bin
+          chmod +x butler-bin/butler
+
+      - name: Push to itch.io
+        if: steps.keycheck.outputs.ready == 'true'
+        env:
+          BUTLER_API_KEY: ${{ secrets.BUTLER_API_KEY }}
+        run: ./butler-bin/butler push just-claus-12-nights-itch.zip "$ITCH_TARGET" --userversion "${GITHUB_SHA::7}"
