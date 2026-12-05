@@ -805,18 +805,49 @@
       #dlgItem { float: left; width: 58px; height: 58px; object-fit: contain; image-rendering: pixelated; margin: 2px 10px 4px 0; }
       #dlgText { font-size: 10px; line-height: 1.75; letter-spacing: .02em; overflow-wrap: break-word; }
       #dlgHint { text-align: right; font-size: 8px; color: #ffd76e; margin-top: 6px; letter-spacing: .08em; line-height: 1.5; }
-      /* loadout character swap grid */
-      #loadoutChars { display: grid; grid-template-columns: repeat(auto-fill, minmax(66px, 1fr)); gap: 6px; margin: 4px 0 12px; max-height: 196px; overflow-y: auto; }
+      /* LOADOUT panel: SOLID opaque backdrop (overrides the shared
+         translucent .jcpanel wash) so the game world, seller
+         nametags, the TALK button and the HUD can no longer bleed
+         through and collide with the panel's own content. Extra
+         top padding keeps the LOADOUT title clear inside the
+         panel, below the game's own LOADOUT / MENU button row. */
+      #loadoutPanel { background: #0a0d1f; padding-top: calc(30px + env(safe-area-inset-top)); }
+      #loadoutPanel h2 { margin-top: 0; }
+      #loadoutPanel .sub { max-width: min(92vw, 640px); line-height: 1.65; }
+      /* character-only mode (pre-wave-1): kit column + header
+         instruction text are gone entirely — title, swap grid,
+         DONE only (renderLoadout toggles .charOnly) */
+      #loadoutPanel.charOnly #loadoutLeft, #loadoutPanel.charOnly #loadoutSub { display: none; }
+      /* character-only mode is COMPACT: the main column must not
+         stretch to fill the panel and the grid must not keep the
+         full layout's push-to-bottom auto margin — with the kit
+         column hidden those two together left a big dead void
+         between the LOADOUT title and the grid. Title, grid and
+         DONE stack directly under each other instead. */
+      #loadoutPanel.charOnly #loadoutMain { flex: 0 0 auto; }
+      #loadoutPanel.charOnly #loadoutMain #loadoutChars { margin-top: 0; }
+      /* loadout character swap grid: an even 4-column grid with
+         uniform gaps, sitting at the BOTTOM of the panel in both
+         the character-only and full versions */
+      #loadoutChars { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin: 0; max-height: 300px; overflow-y: auto; width: 100%; }
+      @media (max-width: 560px) { #loadoutChars { gap: 6px; } }
       /* loadout page layout: the kit sections (sprinkle tiles,
-         gummy/consumable rows, status block) run down the left in
-         their standing order; CHARACTER SELECT stands at the
-         bottom right of the page. On a narrow screen it wraps
-         below the kit, still right-aligned. */
-      #loadoutMain { display: flex; flex-wrap: wrap; gap: 10px 18px; width: min(96%, 920px); align-items: stretch; }
-      #loadoutLeft { flex: 1 1 340px; min-width: min(320px, 100%); }
-      #loadoutMain #loadoutChars { flex: 0 1 320px; width: 320px; max-width: 100%; margin-left: auto; align-self: flex-end; }
-      .charcell { background: rgba(255,255,255,.06); border: 2px solid rgba(255,233,184,.25); border-radius: 10px; padding: 4px 2px 5px; text-align: center; cursor: pointer; }
-      .charcell canvas.portrait { width: 44px; height: 44px; image-rendering: pixelated; }
+         gummy/consumable rows, status block) stack at the top in
+         their standing order; the character grid is pushed to
+         the bottom of the panel by the auto top margin. */
+      #loadoutMain { display: flex; flex-direction: column; flex: 1 1 auto; gap: 14px; width: min(96%, 920px); align-items: stretch; }
+      #loadoutLeft { flex: 0 1 auto; width: 100%; min-width: 0; }
+      #loadoutMain #loadoutChars { flex: 0 0 auto; width: 100%; max-width: 100%; margin-left: 0; margin-top: auto; align-self: stretch; }
+      .charcell { background: rgba(255,255,255,.06); border: 2px solid rgba(255,233,184,.25); border-radius: 10px; padding: 4px 2px 5px; text-align: center; cursor: pointer;
+        display: flex; flex-direction: column; align-items: center; justify-content: center; }
+      /* portrait centered in its cell the same way the title
+         char-select cards center theirs: the canvas is a block
+         (global canvas rule), so auto side margins center it
+         horizontally — without them it sat flush-left in the
+         cell and every fighter rendered left of the box center.
+         The cell's flex column (align/justify center above)
+         centers the portrait + name stack vertically too. */
+      .charcell canvas.portrait { display: block; margin: 0 auto; width: 44px; height: 44px; image-rendering: pixelated; }
       .charcell .nm { font-size: 9px; font-weight: bold; color: #ffe9b8; line-height: 1.2; }
       .charcell .ds { font-size: 8px; opacity: .8; line-height: 1.25; }
       .charcell.locked { opacity: .5; cursor: default; }
@@ -824,7 +855,9 @@
       /* loadout sprinkle tiles (VS model): one row of big tap
          targets; a tile exists only for a type the player has
          owned, dimmed at 0 count, gold ring on the active type */
-      #loadoutRows { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin: 2px 0 10px; }
+      /* tiles align to the row's left grid edge — a single owned
+         tile sits in the first slot instead of floating centred */
+      #loadoutRows { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-start; margin: 2px 0 10px; }
       .stile { background: #1b2140; border: 3px solid #3c4678; border-radius: 10px; width: 82px; padding: 8px 4px 6px; text-align: center; cursor: pointer; }
       .stile img { width: 42px; height: 42px; object-fit: contain; image-rendering: pixelated; }
       .stile .nm { font-size: 10px; font-weight: bold; margin-top: 3px; line-height: 1.25; }
@@ -834,12 +867,23 @@
       /* VS-style build status block: read-only tier pips, a Super
          chip and the HP line — no prices, no buy buttons */
       .statusblock { background: #1b2140; border: 2px solid #3c4678; border-radius: 10px; padding: 8px 12px; margin: 6px 0 4px; width: min(430px, 94%); box-sizing: border-box; font-size: 11px; line-height: 2; text-align: left; }
-      .statusblock .lab { font-size: 9px; letter-spacing: 1px; opacity: .7; margin-left: 12px; }
+      .statusblock .lab { font-size: 9px; letter-spacing: 1px; opacity: .7; margin-left: 14px; margin-right: 7px; }
       .statusblock .sline .lab:first-child { margin-left: 0; }
-      .statusblock .pips { color: #ffd23f; letter-spacing: 2px; font-size: 12px; }
-      .statusblock .super { font-weight: bold; color: #ff9a8a; }
+      .statusblock .pips { color: #ffd23f; letter-spacing: 2px; font-size: 12px; margin-right: 16px; }
+      .statusblock .super { font-weight: bold; color: #ff9a8a; margin-right: 16px; }
       .statusblock .super.on { color: #aef2b0; }
       .statusblock .hp { color: #ff5a6e; font-weight: bold; letter-spacing: 1px; }
+      /* HP hearts in the status block are the game's pixel-art
+         hearts — the same SVG rect art as the HUD hearts
+         (HEART_FULL12 / HEART_EMPTY12), not glyph hearts */
+      .statusblock .hpHearts { display: inline-flex; align-items: center; }
+      .statusblock .hpHearts .hrt { height: 17px; width: auto; margin-left: 3px; shape-rendering: crispEdges; }
+      .statusblock .hpHearts .hrt:first-child { margin-left: 0; }
+      .statusblock .hpHearts .hrt .o { fill: #ffffff; }
+      .statusblock .hpHearts .hrt .f { fill: #ff3547; }
+      .statusblock .hpHearts .hrt .s { fill: #c21807; }
+      .statusblock .hpHearts .hrt .h { fill: #ffffff; }
+      .statusblock .hpHearts .hpNum { margin-left: 8px; }
       /* MENU layering: the menu (the old pause panel) is an
          in-game surface only — over the other panels (z 21) and
          over an open dialogue box (z 60) — so it gets its own
@@ -1113,7 +1157,7 @@
       </div>
       <div class="jcpanel" id="loadoutPanel" style="display:none">
         <h2>LOADOUT</h2>
-        <div class="sub">Tap a character to swap fighters, or a sprinkle type to make it your throw. Run a type dry mid-fight and THROW auto-switches to the next type you still have.</div>
+        <div class="sub" id="loadoutSub">Tap a character to swap fighters, or a sprinkle type to make it your throw. Run a type dry mid-fight and THROW auto-switches to the next type you still have.</div>
         <div id="loadoutMain">
           <div id="loadoutLeft">
             <div id="loadoutRows"></div>
@@ -2842,6 +2886,7 @@
       var STICK_MAX = 48; // max knob offset from the anchor, canvas px (~48 screen px)
       var STICK_DEADZONE = 6; // drag distance (canvas px) before the stick registers / the ghost knob leaves centre
       var sticks = {};    // touch identifier -> { id, sx, sy, x, y }
+      var pendingTap12 = {}; // touch identifier -> deferred NPC tap-hit (see canvas touchstart): a touch that lands on an NPC name box / bubble / body is held here until it either lifts clean (tap fires) or drags past the threshold (it becomes a stick instead)
       var moveTouch = null; // first active stick, kept as a readable alias
       function syncMoveTouch() {
         moveTouch = null;
@@ -2914,12 +2959,18 @@
           var onBtn = touchOnButton(t);
           if (onBtn) continue; // MELEE handles its own tap; no stick, no ghost
           var p = toGame(t);
-          // TAP-TO-INTERACT: a touch that lands on a square NPC's
-          // speech bubble or nametag talks/shops with them instead
-          // of anchoring the movement stick — the tap is consumed
-          // here, so it can never also start a move-drag. A touch
-          // that starts anywhere else still becomes the stick.
-          if (tryTapInteract12(p.x / ZOOM + cam.x, p.y / ZOOM + cam.y)) continue;
+          // TAP-TO-INTERACT, DEFERRED: a touch that lands on a
+          // square NPC's speech bubble, name box (nametag plaque)
+          // or body — any NPC, seller or villager, via the shared
+          // tapHits12 list — no longer fires or eats the touch on
+          // contact. It is held as a pending tap: a clean lift
+          // with no drag runs the interaction exactly as before,
+          // but a drag past the threshold hands the touch over to
+          // the movement stick, anchored where the finger landed
+          // (see touchmove / touchEnd below). A touch that starts
+          // anywhere else still becomes the stick immediately.
+          var hitTap12 = tapHitAt12(p.x / ZOOM + cam.x, p.y / ZOOM + cam.y);
+          if (hitTap12) { pendingTap12[t.identifier] = { seller: hitTap12.seller, sx: p.x, sy: p.y, x: p.x, y: p.y }; continue; }
           sticks[t.identifier] = { id: t.identifier, sx: p.x, sy: p.y, x: p.x, y: p.y };
         }
         syncMoveTouch();
@@ -2929,13 +2980,36 @@
         e.preventDefault();
         for (var i = 0; i < e.changedTouches.length; i++) {
           var t = e.changedTouches[i], s = sticks[t.identifier];
+          var pd12 = pendingTap12[t.identifier];
+          if (pd12) {
+            // Deferred NPC tap: once the drag passes a small
+            // threshold, the touch hands over to the thumbstick,
+            // anchored at the point where the finger landed.
+            var pp12 = toGame(t); pd12.x = pp12.x; pd12.y = pp12.y;
+            var pdx12 = pd12.x - pd12.sx, pdy12 = pd12.y - pd12.sy;
+            if (pdx12 * pdx12 + pdy12 * pdy12 > 12 * 12) {
+              sticks[t.identifier] = { id: t.identifier, sx: pd12.sx, sy: pd12.sy, x: pd12.x, y: pd12.y };
+              delete pendingTap12[t.identifier];
+            }
+            continue;
+          }
           if (s) { var p = toGame(t); s.x = p.x; s.y = p.y; }
         }
+        syncMoveTouch();
         syncGhostStick();
       }, { passive: false });
       function touchEnd(e) {
         for (var i = 0; i < e.changedTouches.length; i++) {
           var t = e.changedTouches[i];
+          var pdEnd12 = pendingTap12[t.identifier];
+          if (pdEnd12) {
+            // Clean tap on an NPC name box / bubble / body (press
+            // and release, no drag): the interaction fires now,
+            // exactly as a tap always has.
+            delete pendingTap12[t.identifier];
+            if (pdEnd12.seller && e.type === "touchend") interactWithSeller12(pdEnd12.seller);
+            continue;
+          }
           if (sticks[t.identifier]) delete sticks[t.identifier];
         }
         syncMoveTouch();
@@ -8348,8 +8422,14 @@
         var sup = !G.superUnlocked ? "LOCKED" : (G.superCd > 0 ? "READY IN " + Math.ceil(G.superCd) + "s" : "READY");
         seg(l2, "SUPER", sup, "super" + (G.superUnlocked && G.superCd <= 0 ? " on" : ""));
         var hp = Math.max(0, Math.min(player.maxHp, Math.round(player.hp)));
-        var hearts = ""; for (var hi = 0; hi < player.maxHp; hi++) hearts += hi < hp ? "\u2665" : "\u2661";
-        seg(l2, "HP", hearts + " " + hp + "/" + player.maxHp, "hp");
+        // HP hearts: the game's pixel-art hearts — the same SVG
+        // rect art the HUD hearts use (HEART_FULL12 /
+        // HEART_EMPTY12) — never smooth glyph/emoji hearts.
+        var heartsHtml = ""; for (var hi = 0; hi < player.maxHp; hi++) heartsHtml += hi < hp ? HEART_FULL12 : HEART_EMPTY12;
+        var hpLab = document.createElement("span"); hpLab.className = "lab"; hpLab.textContent = "HP"; l2.appendChild(hpLab);
+        var hpVal = document.createElement("span"); hpVal.className = "hp hpHearts";
+        hpVal.innerHTML = heartsHtml + '<span class="hpNum">' + hp + "/" + player.maxHp + "</span>";
+        l2.appendChild(hpVal);
         // Standing Order chip: owned-only (VS rule — before the
         // Baker purchase it does not appear here at all).
         if (SAVE.standingOrder) {
@@ -8385,10 +8465,41 @@
           })(ROSTER12[i]);
         }
       }
+      // Pre-wave-1 gate: while a fresh run's intro quest is
+      // pending or in progress and no wave has started yet, the
+      // LOADOUT page is JUST the character select — title, the
+      // unlocked-fighter swap grid and DONE, nothing else (no
+      // header instruction text, no sprinkle tiles, no consumable
+      // rows, no status block). The moment Night 1 wave 1 starts
+      // (startNight flips introPending off and wave to 1) the
+      // full page returns for the rest of the run. Password and
+      // CrazyGames starts arrive with the intro already complete
+      // (introPending false, no intro state), so they get the
+      // full loadout immediately. Presentation gating only — no
+      // game state, inventory or unlock rule changes here.
+      function loadoutCharOnly12() {
+        if (!G) return false;
+        if (G.introPending) return true;
+        if (G.state === "intro") return true;
+        if (G.intro && G.night === 1 && !(G.wave > 0)) return true;
+        return false;
+      }
       function renderLoadout() {
         if (!G || !G.ammo) return;
         deriveOwned12();
         renderLoadoutChars12();
+        var charOnly12 = loadoutCharOnly12();
+        var panel12 = document.getElementById("loadoutPanel");
+        if (panel12) panel12.classList.toggle("charOnly", charOnly12);
+        var left12 = document.getElementById("loadoutLeft");
+        if (left12) left12.style.display = charOnly12 ? "none" : "";
+        var sub12 = document.getElementById("loadoutSub");
+        if (sub12) sub12.style.display = charOnly12 ? "none" : "";
+        if (charOnly12) {
+          var rwC = document.getElementById("loadoutRows"); if (rwC) rwC.innerHTML = "";
+          var infC = document.getElementById("loadoutInfo"); if (infC) infC.innerHTML = "";
+          return;
+        }
         // SPRINKLES: one horizontal row of big tiles (VS model).
         // A type's tile APPEARS only once the player has owned
         // that type — never-owned types get no tile, no
@@ -10118,17 +10229,178 @@
       // move-drag with it — even when the interaction itself
       // is gated off by range, the finger was clearly aimed at
       // the character, not at movement.
-      function tryTapInteract12(wx, wy) {
-        if (!G || (G.state !== "square" && G.state !== "intro")) return false;
+      // Pure hit-test over the shared tapHits12 list (every NPC
+      // name box / bubble / body recorded by the draw pass —
+      // sellers and villagers alike, current and future): returns
+      // { seller } for the topmost region at the point (seller is
+      // null for a hit with no seller interaction), or null when
+      // the point lands on no tap region at all.
+      function tapHitAt12(wx, wy) {
+        if (!G || (G.state !== "square" && G.state !== "intro")) return null;
         for (var i = tapHits12.length - 1; i >= 0; i--) {
           var h = tapHits12[i];
           if (wx >= h.x0 && wx <= h.x1 && wy >= h.y0 && wy <= h.y1) {
-            for (var j = 0; j < SELLERS12.length; j++) if (SELLERS12[j].id === h.id) { interactWithSeller12(SELLERS12[j]); break; }
-            return true;
+            var seller = null;
+            for (var j = 0; j < SELLERS12.length; j++) if (SELLERS12[j].id === h.id) { seller = SELLERS12[j]; break; }
+            return { seller: seller };
           }
         }
-        return false;
+        return null;
       }
+      function tryTapInteract12(wx, wy) {
+        var hit = tapHitAt12(wx, wy);
+        if (!hit) return false;
+        if (hit.seller) interactWithSeller12(hit.seller);
+        return true;
+      }
+      // ---------- universal drag-handover (shared input layer) ----------
+      // George: "Anything tappable seems to block my joystick."
+      // EVERY tappable DOM thing — combat buttons, MENU / LOADOUT,
+      // dialogue boxes, popups, panels, shop rows, cards, tiles,
+      // any current or future tap target — used to swallow the
+      // touch it landed on, so a drag starting on one never became
+      // the thumbstick. This layer sits in the CAPTURE phase on
+      // window, ahead of every element's own handlers, and applies
+      // one rule to all of them at once (no per-element wiring, so
+      // nothing new can opt out by accident):
+      //   - A touch that starts on a UI element is HELD, its
+      //     handlers suppressed, until it resolves.
+      //   - If it drags past a small threshold, it hands over to
+      //     the thumbstick: a stick is anchored at the touch's
+      //     start point and tracked like a normal stick drag, and
+      //     the element NEVER fires.
+      //   - If it lifts clean (press + release, no drag), the tap
+      //     is re-dispatched to the original element (pointerdown
+      //     + click, the two events every game control listens
+      //     to), so tap behavior and button actions are exactly
+      //     what they were.
+      // Canvas touches are NOT handled here (the canvas has its
+      // own stick + deferred NPC tap logic above), mouse input is
+      // untouched, and form fields (the code input, the Blank Fax
+      // sign-in form) keep their native behavior — typing is not
+      // a joystick gesture.
+      (function () {
+        var DRAG_PX = 10; // client px of travel before a held touch becomes a stick
+        var cands = [];   // live held touches: { target, sx, sy, x, y, pid, tid, stick, stickId, done }
+        var swallowed = []; // start points of contacts already finished via pointerup, whose trailing touchend must still be eaten
+        var uiStickSeq = 0;
+        var synth = false; // true while re-dispatching a clean tap, so this layer ignores its own events
+        function isExcluded(el) {
+          if (!el || el === canvas) return true;
+          if (el.nodeType !== 1) el = el.parentElement;
+          if (!el) return true;
+          if (el.closest && (el.closest("input, textarea, select, [contenteditable]") || el.closest("#bfPanel"))) return true;
+          return false;
+        }
+        function findCand(pred) { for (var i = 0; i < cands.length; i++) if (!cands[i].done && pred(cands[i])) return cands[i]; return null; }
+        function dropCand(c) { var i = cands.indexOf(c); if (i >= 0) cands.splice(i, 1); }
+        function handOver(c) {
+          if (c.stick) return;
+          c.stick = true;
+          var a = toGame({ clientX: c.sx, clientY: c.sy });
+          var p = toGame({ clientX: c.x, clientY: c.y });
+          c.stickId = "uiDrag" + (++uiStickSeq);
+          sticks[c.stickId] = { id: c.stickId, sx: a.x, sy: a.y, x: p.x, y: p.y };
+          syncMoveTouch(); syncGhostStick();
+          forceRemoveHint();
+        }
+        function moveCand(c, x, y) {
+          c.x = x; c.y = y;
+          if (!c.stick) {
+            var dx = x - c.sx, dy = y - c.sy;
+            if (dx * dx + dy * dy > DRAG_PX * DRAG_PX) handOver(c);
+          }
+          if (c.stick && sticks[c.stickId]) {
+            var p = toGame({ clientX: x, clientY: y });
+            sticks[c.stickId].x = p.x; sticks[c.stickId].y = p.y;
+            syncGhostStick();
+          }
+        }
+        function finishCand(c, cancelled) {
+          if (!c || c.done) return;
+          c.done = true; dropCand(c);
+          swallowed.push({ x: c.sx, y: c.sy, exp: Date.now() + 800 });
+          if (c.stick) {
+            if (sticks[c.stickId]) delete sticks[c.stickId];
+            syncMoveTouch(); syncGhostStick();
+            return; // a drag never fires the element it started on
+          }
+          if (cancelled) return;
+          var el = c.target;
+          if (!el || !document.contains(el)) return;
+          if (el.closest && el.closest("button[disabled]")) return; // a disabled control stays inert, as a native tap would leave it
+          synth = true;
+          try {
+            if (window.PointerEvent) el.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true, cancelable: true, clientX: c.sx, clientY: c.sy, pointerType: "touch", isPrimary: true }));
+            el.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true, clientX: c.sx, clientY: c.sy }));
+          } catch (err) { try { if (el.click) el.click(); } catch (err2) {} }
+          synth = false;
+        }
+        window.addEventListener("pointerdown", function (e) {
+          if (synth) return;
+          if (!e.pointerType || e.pointerType === "mouse") return; // desktop mouse flow unchanged
+          if (isExcluded(e.target)) return;
+          var c = { target: e.target, sx: e.clientX, sy: e.clientY, x: e.clientX, y: e.clientY, pid: e.pointerId, tid: null, stick: false, stickId: null, done: false };
+          cands.push(c);
+          e.stopPropagation(); // the element's own press handlers wait until the touch resolves as tap or drag
+        }, true);
+        window.addEventListener("pointermove", function (e) {
+          if (synth) return;
+          var c = findCand(function (k) { return k.pid === e.pointerId; });
+          if (c) moveCand(c, e.clientX, e.clientY);
+        }, true);
+        window.addEventListener("pointerup", function (e) {
+          if (synth) return;
+          var c = findCand(function (k) { return k.pid === e.pointerId; });
+          if (!c) return;
+          e.stopPropagation();
+          if (c.tid === null || c.tid === undefined) finishCand(c, false); // pointer-only contact: no touchend is coming
+        }, true);
+        window.addEventListener("pointercancel", function (e) {
+          if (synth) return;
+          var c = findCand(function (k) { return k.pid === e.pointerId; });
+          if (c) finishCand(c, true);
+        }, true);
+        window.addEventListener("touchstart", function (e) {
+          if (synth) return;
+          for (var i = 0; i < e.changedTouches.length; i++) {
+            var t = e.changedTouches[i];
+            if (isExcluded(t.target || e.target)) continue; // canvas + form fields keep their own handling
+            var c = findCand(function (k) { return (k.tid === null || k.tid === undefined) && Math.abs(k.sx - t.clientX) < 8 && Math.abs(k.sy - t.clientY) < 8; });
+            if (!c) { c = { target: t.target || e.target, sx: t.clientX, sy: t.clientY, x: t.clientX, y: t.clientY, pid: null, tid: null, stick: false, stickId: null, done: false }; cands.push(c); }
+            c.tid = t.identifier; c.target = t.target || e.target;
+            e.stopPropagation(); e.preventDefault(); // no element handler, no scroll, no compatibility click — the tap is re-dispatched by hand if it resolves clean
+          }
+        }, { capture: true, passive: false });
+        window.addEventListener("touchmove", function (e) {
+          if (synth) return;
+          for (var i = 0; i < e.changedTouches.length; i++) {
+            var t = e.changedTouches[i];
+            var c = findCand(function (k) { return k.tid === t.identifier; });
+            if (!c) continue;
+            moveCand(c, t.clientX, t.clientY);
+            e.stopPropagation(); e.preventDefault();
+          }
+        }, { capture: true, passive: false });
+        function uiTouchEnd(e, cancelled) {
+          if (synth) return;
+          for (var i = 0; i < e.changedTouches.length; i++) {
+            var t = e.changedTouches[i];
+            var c = findCand(function (k) { return k.tid === t.identifier; });
+            if (c) { e.stopPropagation(); e.preventDefault(); finishCand(c, cancelled); continue; }
+            // No live candidate: this may be the trailing touchend
+            // of a contact pointerup already finished — eat it so
+            // the element never sees a second, native tap.
+            for (var si = swallowed.length - 1; si >= 0; si--) {
+              var sw = swallowed[si];
+              if (Date.now() > sw.exp) { swallowed.splice(si, 1); continue; }
+              if (Math.abs(sw.x - t.clientX) < 12 && Math.abs(sw.y - t.clientY) < 12) { swallowed.splice(si, 1); e.stopPropagation(); e.preventDefault(); break; }
+            }
+          }
+        }
+        window.addEventListener("touchend", function (e) { uiTouchEnd(e, false); }, { capture: true, passive: false });
+        window.addEventListener("touchcancel", function (e) { uiTouchEnd(e, true); }, { capture: true, passive: false });
+      })();
       bindBtn12("btnShop", function () {
         if (!G || !nearSeller12 || dlg12) return;
         interactWithSeller12(nearSeller12);
