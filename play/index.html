@@ -292,9 +292,10 @@
       #btnCluster .rowThrow { margin-right: 78px; top: -6.5px; }
       #btnCluster .rowGummy { margin-right: 0px; }
       /* Auto-switch flash: when a dry THROW rolls over to the next
-         stocked sprinkle type, the new type's name pops briefly just
-         above the THROW button (it lives in THROW's row, so it
-         follows the button), then fades.
+         stocked sprinkle type, the new type's name pops briefly
+         above the swap row (it lives in .rowSwap, anchored 8px
+         over that row's top edge with its right edge on THROW's
+         right edge), then fades.
          Non-blocking, pointer-events none. */
       #throwFlash { position: absolute; bottom: calc(100% + 8px); right: 0; z-index: 6;
         font-family: inherit; font-size: 9px; font-weight: bold; letter-spacing: .05em;
@@ -305,26 +306,35 @@
       @media (prefers-reduced-motion: reduce) { #throwFlash { transition: none; } }
       /* Sprinkle swap icon: a small icon-only cycle control (drawn
          circular swap-arrows glyph, white pictogram style like the
-         other cluster faces) floating clear ABOVE the whole combat
-         cluster, centered on THROW, inside THROW's row. It exists
-         only while THROW is granted AND at least two sprinkle types
-         are owned — syncCounts toggles its display plus the row's
-         .swapOn class. The icon's own bottom offset holds it 10px
-         above THROW's top edge, and .swapOn opens a pocket above
-         THROW (margin-top on the row pushes the GRENADE / BITE row
-         up; THROW and PUNCH never move) sized so the icon also
-         clears that row AND its count badges (a badge hangs 5px
-         below its button): icon 36 + 10 gap under it + the row's
-         6.5px up-shift + 5 badge overhang + 8 clear above the
-         badges, minus the 14px cluster gap = 51.5, so 52px. The
-         auto-switch flash rides 8px above the icon (10 + 36 + 8
-         = 54) so the name tag and the icon never stack. */
-      #btnCluster #btnSwap { position: absolute; bottom: calc(100% + 10px); left: 50%; transform: translateX(-50%);
-        width: 36px; height: 36px; background-color: #37415c; z-index: 5; }
+         other cluster faces) in its OWN ROW (.rowSwap) directly
+         above THROW's row — a real in-flow slot, not a float. The
+         row is display:none until syncCounts adds .swapOn (THROW
+         granted AND at least two sprinkle types owned), so when
+         the icon appears the cluster's flex layout itself grows
+         by the row's height plus one cluster gap and pushes the
+         GRENADE / BITE and SUPER rows up; THROW and PUNCH never
+         move (the cluster is bottom-anchored). Because the icon
+         occupies normal layout space, no offset arithmetic can
+         ever land it on a neighbour: the flex gaps around its
+         row are its clearance (14px desktop — the GRENADE / BITE
+         count badges hang 5px into that gap, leaving 9px above
+         the icon; THROW's row is relatively shifted up 6.5px,
+         leaving 7.5px below it). The row is exactly THROW's
+         width (62px) with THROW's margin-right (78px) and
+         centers its content, so the icon sits on THROW's center
+         line and the row's right edge is THROW's right edge by
+         construction. The auto-switch flash (#throwFlash) lives
+         in this row too, anchored 8px above the row's top edge,
+         so the name tag can never stack on the icon; it only
+         fires while this row is shown (both of its callers —
+         the swap tap itself and doThrow's auto-switch — require
+         a second owned type, the same condition that shows the
+         row). */
+      #btnCluster .rowSwap { display: none; width: 62px; margin-right: 78px; justify-content: center; }
+      #btnCluster .rowSwap.swapOn { display: flex; }
+      #btnCluster #btnSwap { width: 36px; height: 36px; background-color: #37415c; }
       #btnSwap svg { position: absolute; left: 50%; top: 50%; width: 68%; height: 68%; transform: translate(-50%, -50%); pointer-events: none; }
-      #btnCluster .rowThrow.swapOn { margin-top: 52px; }
-      #btnCluster .rowThrow.swapOn #throwFlash { bottom: calc(100% + 54px); }
-      #btnCluster #btnSwap:active { transform: translateX(-50%) translateY(2px); box-shadow: inset 0 -3px 0 rgba(0,0,0,.26), inset 0 4px 6px rgba(255,255,255,.3), 0 2px 5px rgba(0,0,0,.5); }
+      #btnCluster #btnSwap:active { transform: translateY(2px); box-shadow: inset 0 -3px 0 rgba(0,0,0,.26), inset 0 4px 6px rgba(255,255,255,.3), 0 2px 5px rgba(0,0,0,.5); }
       @media (max-width: 560px) {
         #btnCluster .btnRow { gap: 12px; }
         /* Same layout, phone sizes: PUNCH 62 > THROW 54 > GRENADE 42.
@@ -336,13 +346,13 @@
         #btnCluster #btnThrow { width: 54px; height: 54px; }
         #btnCluster #btnGummy { width: 42px; height: 42px; }
         #btnCluster #btnShield { width: 42px; height: 42px; }
+        /* swap row at phone sizes: THROW's width and margin, so
+           the 32px icon stays centered on THROW; its clearance
+           is the 12px cluster gap — 5px below it after THROW's
+           7px up-shift, 7px above it under the GRENADE / BITE
+           badges' 5px overhang. */
+        #btnCluster .rowSwap { width: 54px; margin-right: 66px; }
         #btnCluster #btnSwap { width: 32px; height: 32px; }
-        /* same float-clear pocket as desktop, phone numbers: icon
-           32 + 10 gap + 7 row up-shift + 5 badge overhang + 8
-           clear, minus the 12px cluster gap = 50; flash at
-           10 + 32 + 8 = 50. */
-        #btnCluster .rowThrow.swapOn { margin-top: 50px; }
-        #btnCluster .rowThrow.swapOn #throwFlash { bottom: calc(100% + 50px); }
         #btnCluster .rowPunch { margin-right: 62px; }
         #btnCluster .rowThrow { margin-right: 66px; top: -7px; }
         #btnCluster .rowGummy { margin-right: 0px; }
@@ -1003,6 +1013,13 @@
            10px bottom anchor its top edge lands at H-190 —
            130px at H=320, a clear 10px below the COOKIE/MEGA
            row's bottom edge. At 390px tall the slack is 80px.
+           With the sprinkle swap shown, its own row joins the
+           stack (rows 40/36/30/44/54 + 8px gaps, -8/-6/-6px
+           margins = 216px, top edge at H-226), so the SUPER row
+           clears the COOKIE/MEGA row's bottom edge from ~346px
+           tall up; at the 320px floor it can reach into that
+           row's band — the cost of the swap slot living above
+           THROW in this layout too.
            The quest banner and toast re-base above the cluster's
            new top edge, still horizontally centered, and their
            centered span never reaches the right-side stack. */
@@ -1041,16 +1058,20 @@
         #btnCluster #btnGummy { width: 36px; height: 36px; }
         #btnCluster #btnShield { width: 36px; height: 36px; }
         #btnCluster #btnSuper { width: 40px; height: 40px; }
-        /* swap icon in short landscape: the compact stack has no
-           vertical room above THROW, so the icon rides in-flow at
-           THROW's left in the same row — the diagonal notch there
-           is empty, clear of BITE / GRENADE above and PUNCH below,
-           and the cluster's 180px height budget is untouched (no
-           pocket, flash stays at its usual height). */
-        #btnCluster #btnSwap { position: static; width: 30px; height: 30px; transform: none; align-self: center; }
-        #btnCluster .rowThrow.swapOn { margin-top: -10px; }
-        #btnCluster .rowThrow.swapOn #throwFlash { bottom: calc(100% + 8px); }
-        #btnCluster #btnSwap:active { transform: translateY(2px); }
+        /* swap icon in short landscape: the same reserved row
+           as portrait — THROW's width and margin, the 30px icon
+           centered on THROW — pulled tight against its
+           neighbours. The row's -6px top margin leaves a 2px
+           layout clearance under the GRENADE / BITE row (that
+           row's count badges reach 3px into the swap row's box
+           but end 3px short of the icon sideways), and while
+           the row is shown THROW's row margin relaxes from
+           -10px to -6px, leaving the same 2px clearance below
+           the icon. The cluster grows by the slot when the
+           icon is granted, like every other layout. */
+        #btnCluster .rowSwap { width: 44px; margin-right: 56px; margin-top: -6px; }
+        #btnCluster #btnSwap { width: 30px; height: 30px; }
+        #btnCluster .rowSwap.swapOn + .rowThrow { margin-top: -6px; }
         #btnCluster .rowPunch { margin-right: 52px; }
         #btnCluster .rowThrow { margin-right: 56px; top: 0; margin-top: -10px; }
         #btnCluster .rowGummy { margin-right: 0; margin-top: -8px; }
@@ -1079,7 +1100,8 @@
       <div id="btnCluster">
         <div class="btnRow"><button id="btnSuper" type="button" style="display:none">SUPER</button></div>
         <div class="btnRow rowGummy"><button id="btnShield" type="button" style="display:none">BITE<small id="shieldCt">0</small></button><button id="btnGummy" type="button">GUMMY<small id="gummyCt">0</small></button></div>
-        <div class="btnRow rowThrow"><button id="btnSwap" type="button" style="display:none" aria-label="Swap sprinkle type"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M11.5 19.5 A13.5 13.5 0 0 1 36.5 19.5" fill="none" stroke="#ffffff" stroke-width="4.2" stroke-linecap="round"/><polygon points="36.5,28.5 29.8,17.8 43.2,17.8" fill="#ffffff"/><path d="M36.5 28.5 A13.5 13.5 0 0 1 11.5 28.5" fill="none" stroke="#ffffff" stroke-width="4.2" stroke-linecap="round"/><polygon points="11.5,19.5 4.8,30.2 18.2,30.2" fill="#ffffff"/></svg></button><div id="throwFlash"></div><button id="btnThrow" type="button">THROW<small id="throwCt">0</small></button></div>
+        <div class="btnRow rowSwap"><button id="btnSwap" type="button" style="display:none" aria-label="Swap sprinkle type"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M11.5 19.5 A13.5 13.5 0 0 1 36.5 19.5" fill="none" stroke="#ffffff" stroke-width="4.2" stroke-linecap="round"/><polygon points="36.5,28.5 29.8,17.8 43.2,17.8" fill="#ffffff"/><path d="M36.5 28.5 A13.5 13.5 0 0 1 11.5 28.5" fill="none" stroke="#ffffff" stroke-width="4.2" stroke-linecap="round"/><polygon points="11.5,19.5 4.8,30.2 18.2,30.2" fill="#ffffff"/></svg></button><div id="throwFlash"></div></div>
+        <div class="btnRow rowThrow"><button id="btnThrow" type="button">THROW<small id="throwCt">0</small></button></div>
         <div class="btnRow rowPunch"><button id="meleeBtn" type="button">PUNCH</button></div>
       </div>
       <button id="btnShop" type="button" style="display:none">SHOP</button>
@@ -6879,11 +6901,14 @@
         // GRENADE at the Farmer's Night 1 gummy handover
         if (G.btns) {
           el = document.getElementById("btnThrow"); if (el) el.style.display = G.btns.throw ? "" : "none";
-          // SPRINKLE SWAP icon: rides above THROW and shows only
-          // while THROW is granted AND at least two sprinkle types
-          // are owned (ownTypes latched by the deriveOwned12 call
-          // at the top of this function). The row's .swapOn class
-          // opens the pocket the icon sits in.
+          // SPRINKLE SWAP icon: shows only while THROW is granted
+          // AND at least two sprinkle types are owned (ownTypes
+          // latched by the deriveOwned12 call at the top of this
+          // function). The icon lives in its own row (.rowSwap,
+          // directly above THROW's row); the .swapOn class on
+          // that row switches it from display:none to a real
+          // in-flow flex slot, so the cluster layout itself makes
+          // room for the icon — it never floats over a neighbour.
           el = document.getElementById("btnSwap");
           if (el) {
             var ownN12 = 0; if (G.ownTypes) for (var ok12 in G.ownTypes) if (G.ownTypes[ok12]) ownN12++;
